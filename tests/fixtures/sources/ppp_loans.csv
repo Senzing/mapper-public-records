@@ -1,0 +1,6 @@
+LoanNumber,DateApproved,BorrowerName,BorrowerAddress,BorrowerCity,BorrowerState,BorrowerZip,LoanStatus,InitialApprovalAmount,BusinessType,Race,Gender,ServicingLenderName,ForgivenessAmount
+1000000001,04/15/2020,EXAMPLE WIDGETS LLC,100 SAMPLE ST,LAS VEGAS,NV,89101,Paid in Full,250000,Limited  Liability Company(LLC),Unanswered,Unknown/NotStated,EXAMPLE BANK,252000.5
+1000000002,04/16/2020,SAMPLE TRADE NAME,200 SAMPLE ST,Las Vegas,NV,89102,Paid in Full,180000,Sole Proprietorship,Unanswered,Male Owned,EXAMPLE BANK,
+1000000003,04/17/2020,EXAMPLE RENO INC,300 SAMPLE ST,RENO,NV,89501,Paid in Full,300000,Corporation,Unanswered,,EXAMPLE BANK,
+1000000004,04/18/2020,EXAMPLE MESA LLC,400 SAMPLE ST,LAS VEGAS,NM,87701,Paid in Full,300000,Corporation,Unanswered,,EXAMPLE BANK,
+1000000005,04/19/2020,CAFÉ EXAMPLE,500 SAMPLE ST,LAS VEGAS,NV,89103,Exemption 4,160000,Self-Employed Individuals,Unanswered,,EXAMPLE BANK,

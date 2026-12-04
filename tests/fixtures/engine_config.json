@@ -1,0 +1,593 @@
+{
+ "G2_CONFIG": {
+  "CFG_ATTR": [
+   {
+    "ATTR_CODE": "DATA_SOURCE",
+    "FTYPE_CODE": null
+   },
+   {
+    "ATTR_CODE": "RECORD_ID",
+    "FTYPE_CODE": null
+   },
+   {
+    "ATTR_CODE": "DSRC_ACTION",
+    "FTYPE_CODE": null
+   },
+   {
+    "ATTR_CODE": "NAME_TYPE",
+    "FTYPE_CODE": "NAME"
+   },
+   {
+    "ATTR_CODE": "NAME_FULL",
+    "FTYPE_CODE": "NAME"
+   },
+   {
+    "ATTR_CODE": "NAME_ORG",
+    "FTYPE_CODE": "NAME"
+   },
+   {
+    "ATTR_CODE": "NAME_LAST",
+    "FTYPE_CODE": "NAME"
+   },
+   {
+    "ATTR_CODE": "NAME_FIRST",
+    "FTYPE_CODE": "NAME"
+   },
+   {
+    "ATTR_CODE": "NAME_MIDDLE",
+    "FTYPE_CODE": "NAME"
+   },
+   {
+    "ATTR_CODE": "NAME_PREFIX",
+    "FTYPE_CODE": "NAME"
+   },
+   {
+    "ATTR_CODE": "NAME_SUFFIX",
+    "FTYPE_CODE": "NAME"
+   },
+   {
+    "ATTR_CODE": "NAME_GEN",
+    "FTYPE_CODE": "NAME"
+   },
+   {
+    "ATTR_CODE": "GENDER",
+    "FTYPE_CODE": "GENDER"
+   },
+   {
+    "ATTR_CODE": "DATE_OF_BIRTH",
+    "FTYPE_CODE": "DOB"
+   },
+   {
+    "ATTR_CODE": "DOB_YEAR",
+    "FTYPE_CODE": "DOB"
+   },
+   {
+    "ATTR_CODE": "DOB_MONTH",
+    "FTYPE_CODE": "DOB"
+   },
+   {
+    "ATTR_CODE": "DOB_DAY",
+    "FTYPE_CODE": "DOB"
+   },
+   {
+    "ATTR_CODE": "DOB_HASH",
+    "FTYPE_CODE": "DOB"
+   },
+   {
+    "ATTR_CODE": "NATIONALITY",
+    "FTYPE_CODE": "NATIONALITY"
+   },
+   {
+    "ATTR_CODE": "CITIZENSHIP",
+    "FTYPE_CODE": "CITIZENSHIP"
+   },
+   {
+    "ATTR_CODE": "DATE_OF_DEATH",
+    "FTYPE_CODE": "DOD"
+   },
+   {
+    "ATTR_CODE": "DOD_YEAR",
+    "FTYPE_CODE": "DOD"
+   },
+   {
+    "ATTR_CODE": "DOD_MONTH",
+    "FTYPE_CODE": "DOD"
+   },
+   {
+    "ATTR_CODE": "DOD_DAY",
+    "FTYPE_CODE": "DOD"
+   },
+   {
+    "ATTR_CODE": "DOD_HASH",
+    "FTYPE_CODE": "DOD"
+   },
+   {
+    "ATTR_CODE": "ACCOUNT_NUMBER",
+    "FTYPE_CODE": "ACCT_NUM"
+   },
+   {
+    "ATTR_CODE": "ACCOUNT_DOMAIN",
+    "FTYPE_CODE": "ACCT_NUM"
+   },
+   {
+    "ATTR_CODE": "PASSPORT_NUMBER",
+    "FTYPE_CODE": "PASSPORT"
+   },
+   {
+    "ATTR_CODE": "PASSPORT_COUNTRY",
+    "FTYPE_CODE": "PASSPORT"
+   },
+   {
+    "ATTR_CODE": "PASSPORT_ISSUE_DT",
+    "FTYPE_CODE": "PASSPORT"
+   },
+   {
+    "ATTR_CODE": "PASSPORT_EXPIRE_DT",
+    "FTYPE_CODE": "PASSPORT"
+   },
+   {
+    "ATTR_CODE": "PASSPORT_NUMSTD",
+    "FTYPE_CODE": "PASSPORT"
+   },
+   {
+    "ATTR_CODE": "DRIVERS_LICENSE_NUMBER",
+    "FTYPE_CODE": "DRLIC"
+   },
+   {
+    "ATTR_CODE": "DRIVERS_LICENSE_STATE",
+    "FTYPE_CODE": "DRLIC"
+   },
+   {
+    "ATTR_CODE": "DRIVERS_LICENSE_ISSUE_DT",
+    "FTYPE_CODE": "DRLIC"
+   },
+   {
+    "ATTR_CODE": "DRIVERS_LICENSE_EXPIRE_DT",
+    "FTYPE_CODE": "DRLIC"
+   },
+   {
+    "ATTR_CODE": "DRLIC_NUMSTD",
+    "FTYPE_CODE": "DRLIC"
+   },
+   {
+    "ATTR_CODE": "SSN_NUMBER",
+    "FTYPE_CODE": "SSN"
+   },
+   {
+    "ATTR_CODE": "SSN_NUMSTD",
+    "FTYPE_CODE": "SSN"
+   },
+   {
+    "ATTR_CODE": "NATIONAL_ID_TYPE",
+    "FTYPE_CODE": "NATIONAL_ID"
+   },
+   {
+    "ATTR_CODE": "NATIONAL_ID_NUMBER",
+    "FTYPE_CODE": "NATIONAL_ID"
+   },
+   {
+    "ATTR_CODE": "NATIONAL_ID_COUNTRY",
+    "FTYPE_CODE": "NATIONAL_ID"
+   },
+   {
+    "ATTR_CODE": "NATIONAL_ID_ISSUE_DT",
+    "FTYPE_CODE": "NATIONAL_ID"
+   },
+   {
+    "ATTR_CODE": "NATIONAL_ID_EXPIRE_DT",
+    "FTYPE_CODE": "NATIONAL_ID"
+   },
+   {
+    "ATTR_CODE": "NATIONAL_ID_NUM_STD",
+    "FTYPE_CODE": "NATIONAL_ID"
+   },
+   {
+    "ATTR_CODE": "TAX_ID_NUMBER",
+    "FTYPE_CODE": "TAX_ID"
+   },
+   {
+    "ATTR_CODE": "TAX_ID_COUNTRY",
+    "FTYPE_CODE": "TAX_ID"
+   },
+   {
+    "ATTR_CODE": "TAX_ID_ISSUE_DT",
+    "FTYPE_CODE": "TAX_ID"
+   },
+   {
+    "ATTR_CODE": "TAX_ID_EXPIRE_DT",
+    "FTYPE_CODE": "TAX_ID"
+   },
+   {
+    "ATTR_CODE": "TAX_ID_NUM_STD",
+    "FTYPE_CODE": "TAX_ID"
+   },
+   {
+    "ATTR_CODE": "TAX_ID_TYPE",
+    "FTYPE_CODE": "TAX_ID"
+   },
+   {
+    "ATTR_CODE": "OTHER_ID_TYPE",
+    "FTYPE_CODE": "OTHER_ID"
+   },
+   {
+    "ATTR_CODE": "OTHER_ID_NUMBER",
+    "FTYPE_CODE": "OTHER_ID"
+   },
+   {
+    "ATTR_CODE": "OTHER_ID_COUNTRY",
+    "FTYPE_CODE": "OTHER_ID"
+   },
+   {
+    "ATTR_CODE": "OTHER_ID_ISSUE_DT",
+    "FTYPE_CODE": "OTHER_ID"
+   },
+   {
+    "ATTR_CODE": "OTHER_ID_EXPIRE_DT",
+    "FTYPE_CODE": "OTHER_ID"
+   },
+   {
+    "ATTR_CODE": "OTHER_ID_NUM_STD",
+    "FTYPE_CODE": "OTHER_ID"
+   },
+   {
+    "ATTR_CODE": "TRUSTED_ID_TYPE",
+    "FTYPE_CODE": "TRUSTED_ID"
+   },
+   {
+    "ATTR_CODE": "TRUSTED_ID_NUMBER",
+    "FTYPE_CODE": "TRUSTED_ID"
+   },
+   {
+    "ATTR_CODE": "WEBSITE_ADDRESS",
+    "FTYPE_CODE": "WEBSITE"
+   },
+   {
+    "ATTR_CODE": "EMAIL_ADDRESS",
+    "FTYPE_CODE": "EMAIL"
+   },
+   {
+    "ATTR_CODE": "EMAIL_TYPE",
+    "FTYPE_CODE": "EMAIL"
+   },
+   {
+    "ATTR_CODE": "SOCIAL_NETWORK",
+    "FTYPE_CODE": "LOGIN_ID"
+   },
+   {
+    "ATTR_CODE": "SOCIAL_HANDLE",
+    "FTYPE_CODE": "LOGIN_ID"
+   },
+   {
+    "ATTR_CODE": "ADDR_FULL",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_LINE1",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_LINE2",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_LINE3",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_LINE4",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_LINE5",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_LINE6",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_CITY",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_STATE",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_POSTAL_CODE",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_COUNTRY",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_STR_NUM",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_STR_NAME",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_UNIT_TYPE",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_UNIT_NUM",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_STR_NAME_STD",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_CITY_STD",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_POSTAL_5",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "ADDR_TYPE",
+    "FTYPE_CODE": "ADDRESS"
+   },
+   {
+    "ATTR_CODE": "PHONE_AREACODE",
+    "FTYPE_CODE": "PHONE"
+   },
+   {
+    "ATTR_CODE": "PHONE_NUMBER",
+    "FTYPE_CODE": "PHONE"
+   },
+   {
+    "ATTR_CODE": "PHONE_EXT",
+    "FTYPE_CODE": "PHONE"
+   },
+   {
+    "ATTR_CODE": "PHONE_LAST_10",
+    "FTYPE_CODE": "PHONE"
+   },
+   {
+    "ATTR_CODE": "PHONE_LAST_5",
+    "FTYPE_CODE": "PHONE"
+   },
+   {
+    "ATTR_CODE": "PHONE_TYPE",
+    "FTYPE_CODE": "PHONE"
+   },
+   {
+    "ATTR_CODE": "RELATIONSHIP_TYPE",
+    "FTYPE_CODE": "REL_LINK"
+   },
+   {
+    "ATTR_CODE": "RELATIONSHIP_ROLE",
+    "FTYPE_CODE": "REL_LINK"
+   },
+   {
+    "ATTR_CODE": "RELATIONSHIP_KEY",
+    "FTYPE_CODE": "REL_LINK"
+   },
+   {
+    "ATTR_CODE": "GEO_LATLONG",
+    "FTYPE_CODE": "GEO_LOC"
+   },
+   {
+    "ATTR_CODE": "GEO_LATITUDE",
+    "FTYPE_CODE": "GEO_LOC"
+   },
+   {
+    "ATTR_CODE": "GEO_LONGITUDE",
+    "FTYPE_CODE": "GEO_LOC"
+   },
+   {
+    "ATTR_CODE": "GEO_PRECISION",
+    "FTYPE_CODE": "GEO_LOC"
+   },
+   {
+    "ATTR_CODE": "GROUP_ASSOCIATION_TYPE",
+    "FTYPE_CODE": "GROUP_ASSOCIATION"
+   },
+   {
+    "ATTR_CODE": "GROUP_ASSOCIATION_ORG_NAME",
+    "FTYPE_CODE": "GROUP_ASSOCIATION"
+   },
+   {
+    "ATTR_CODE": "VEHICLE_LICENSE_PLATE_NUMBER",
+    "FTYPE_CODE": "VEH_LIC_PLATE"
+   },
+   {
+    "ATTR_CODE": "VEHICLE_LICENSE_PLATE_STATE",
+    "FTYPE_CODE": "VEH_LIC_PLATE"
+   },
+   {
+    "ATTR_CODE": "VEHICLE_VIN_NUMBER",
+    "FTYPE_CODE": "VEH_VIN"
+   },
+   {
+    "ATTR_CODE": "EMPLOYER_TYPE",
+    "FTYPE_CODE": "EMPLOYER"
+   },
+   {
+    "ATTR_CODE": "EMPLOYER",
+    "FTYPE_CODE": "EMPLOYER"
+   },
+   {
+    "ATTR_CODE": "LINKEDIN",
+    "FTYPE_CODE": "LINKEDIN"
+   },
+   {
+    "ATTR_CODE": "FACEBOOK",
+    "FTYPE_CODE": "FACEBOOK"
+   },
+   {
+    "ATTR_CODE": "TWITTER",
+    "FTYPE_CODE": "TWITTER"
+   },
+   {
+    "ATTR_CODE": "SKYPE",
+    "FTYPE_CODE": "SKYPE"
+   },
+   {
+    "ATTR_CODE": "ZOOMROOM",
+    "FTYPE_CODE": "ZOOMROOM"
+   },
+   {
+    "ATTR_CODE": "INSTAGRAM",
+    "FTYPE_CODE": "INSTAGRAM"
+   },
+   {
+    "ATTR_CODE": "WHATSAPP",
+    "FTYPE_CODE": "WHATSAPP"
+   },
+   {
+    "ATTR_CODE": "SIGNAL",
+    "FTYPE_CODE": "SIGNAL"
+   },
+   {
+    "ATTR_CODE": "TELEGRAM",
+    "FTYPE_CODE": "TELEGRAM"
+   },
+   {
+    "ATTR_CODE": "TANGO",
+    "FTYPE_CODE": "TANGO"
+   },
+   {
+    "ATTR_CODE": "VIBER",
+    "FTYPE_CODE": "VIBER"
+   },
+   {
+    "ATTR_CODE": "WECHAT",
+    "FTYPE_CODE": "WECHAT"
+   },
+   {
+    "ATTR_CODE": "RECORD_TYPE",
+    "FTYPE_CODE": "RECORD_TYPE"
+   },
+   {
+    "ATTR_CODE": "PLACE_OF_BIRTH",
+    "FTYPE_CODE": "PLACE_OF_BIRTH"
+   },
+   {
+    "ATTR_CODE": "REGISTRATION_DATE",
+    "FTYPE_CODE": "REGISTRATION_DATE"
+   },
+   {
+    "ATTR_CODE": "REGISTRATION_COUNTRY",
+    "FTYPE_CODE": "REGISTRATION_COUNTRY"
+   },
+   {
+    "ATTR_CODE": "GROUP_ASSN_ID_TYPE",
+    "FTYPE_CODE": "GROUP_ASSN_ID"
+   },
+   {
+    "ATTR_CODE": "GROUP_ASSN_ID_NUMBER",
+    "FTYPE_CODE": "GROUP_ASSN_ID"
+   },
+   {
+    "ATTR_CODE": "DUNS_NUMBER",
+    "FTYPE_CODE": "DUNS_NUMBER"
+   },
+   {
+    "ATTR_CODE": "NPI_NUMBER",
+    "FTYPE_CODE": "NPI_NUMBER"
+   },
+   {
+    "ATTR_CODE": "LEI_NUMBER",
+    "FTYPE_CODE": "LEI_NUMBER"
+   },
+   {
+    "ATTR_CODE": "COUNTRY_OF_ASSOCIATION",
+    "FTYPE_CODE": "COUNTRY_OF_ASSOCIATION"
+   },
+   {
+    "ATTR_CODE": "MOBILE_AD_ID",
+    "FTYPE_CODE": "MOBILE_AD_ID"
+   },
+   {
+    "ATTR_CODE": "REL_ANCHOR_DOMAIN",
+    "FTYPE_CODE": "REL_ANCHOR"
+   },
+   {
+    "ATTR_CODE": "REL_ANCHOR_KEY",
+    "FTYPE_CODE": "REL_ANCHOR"
+   },
+   {
+    "ATTR_CODE": "REL_POINTER_DOMAIN",
+    "FTYPE_CODE": "REL_POINTER"
+   },
+   {
+    "ATTR_CODE": "REL_POINTER_KEY",
+    "FTYPE_CODE": "REL_POINTER"
+   },
+   {
+    "ATTR_CODE": "REL_POINTER_ROLE",
+    "FTYPE_CODE": "REL_POINTER"
+   },
+   {
+    "ATTR_CODE": "PLACEKEY",
+    "FTYPE_CODE": "PLACEKEY"
+   },
+   {
+    "ATTR_CODE": "SEMANTIC_EMBEDDING",
+    "FTYPE_CODE": "SEMANTIC_VALUE"
+   },
+   {
+    "ATTR_CODE": "SEMANTIC_ALGORITHM",
+    "FTYPE_CODE": "SEMANTIC_VALUE"
+   },
+   {
+    "ATTR_CODE": "SEMANTIC_LABEL",
+    "FTYPE_CODE": "SEMANTIC_VALUE"
+   },
+   {
+    "ATTR_CODE": "CREDITCARD_NUMBER",
+    "FTYPE_CODE": "CREDITCARD"
+   },
+   {
+    "ATTR_CODE": "NATIONAL_ID_SUBTYPE",
+    "FTYPE_CODE": "NATIONAL_ID"
+   },
+   {
+    "ATTR_CODE": "REF_LEI_ID",
+    "FTYPE_CODE": "REF_LEI_ID"
+   }
+  ],
+  "CFG_DSRC": [
+   {
+    "DSRC_CODE": "TEST"
+   },
+   {
+    "DSRC_CODE": "SEARCH"
+   },
+   {
+    "DSRC_CODE": "PPP_LOANS"
+   },
+   {
+    "DSRC_CODE": "US-LABOR-VIOLATIONS"
+   },
+   {
+    "DSRC_CODE": "IRS-EO"
+   },
+   {
+    "DSRC_CODE": "NV-CANNABIS"
+   },
+   {
+    "DSRC_CODE": "SAM-EXCLUSIONS"
+   },
+   {
+    "DSRC_CODE": "HHS-OIG-LEIE"
+   },
+   {
+    "DSRC_CODE": "FINCEN-MSB"
+   },
+   {
+    "DSRC_CODE": "FDA-WDD-3PL"
+   },
+   {
+    "DSRC_CODE": "GLEIF"
+   }
+  ]
+ }
+}

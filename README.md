@@ -88,7 +88,8 @@ mapper-public-records build --engine-config my-config.json
 ```
 
 `--dl` and `--out` default to `PUBLIC_RECORDS_DL` and `PUBLIC_RECORDS_OUT`. Keep both outside the
-repository: the PPP and GLEIF downloads are each around 500 MB.
+repository: the PPP and GLEIF downloads are each around 500 MB, and the GLEIF output (every LEI, about
+3.5 million records) is about 3.6 GB.
 
 ### Pinned snapshots and refreshes
 

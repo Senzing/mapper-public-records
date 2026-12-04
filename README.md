@@ -29,19 +29,23 @@ It maps records; it does not load them. Load the output with your usual Senzing 
 | Source | `DATA_SOURCE` | Licence / terms (as the publisher states) | Records | Identifiers |
 | --- | --- | --- | --- | --- |
 | [SBA PPP loans](src/public_records/sources/ppp_loans/README.md) | `PPP_LOANS` | U.S. Government Works | organizations (borrowers); individual borrowers untyped | none |
-| [DOL wage and hour enforcement](src/public_records/sources/us_labor_violations/README.md) | `US-LABOR-VIOLATIONS` | mirror: Public Domain Mark; DOL dataset licence unknown — verify | organizations (one per case) | none |
+| [DOL wage and hour enforcement](src/public_records/sources/us_labor_violations/README.md) | `US-LABOR-VIOLATIONS` | mirror: Public Domain Mark; DOL dataset: see [dataportal.dol.gov](https://dataportal.dol.gov/) | organizations (one per case) | none |
 | [IRS exempt organizations](src/public_records/sources/irs_eo/README.md) | `IRS-EO` | not subject to copyright | organizations | `TAX_ID` `EIN` |
-| [Nevada cannabis licensees](src/public_records/sources/nv_cannabis/README.md) | `NV-CANNABIS` | unknown — verify | organizations (one per licence) | `OTHER_ID` `LICENSE_NV` |
+| [Nevada cannabis licensees](src/public_records/sources/nv_cannabis/README.md) | `NV-CANNABIS` | see [ccb.nv.gov](https://ccb.nv.gov/) | organizations (one per licence) | `OTHER_ID` `LICENSE_NV` |
 | [SAM.gov exclusions](src/public_records/sources/sam_exclusions/README.md) | `SAM-EXCLUSIONS` | free of copyright (with a D&B data caveat); data.gov: CC0 | persons, organizations, vessels | `OTHER_ID` `SAM_UEI`, `CAGE`; `NPI_NUMBER` |
-| [HHS OIG exclusions (LEIE)](src/public_records/sources/hhs_oig_leie/README.md) | `HHS-OIG-LEIE` | unknown — verify | persons, organizations | `NPI_NUMBER`; `OTHER_ID` `UPIN` |
-| [FinCEN money services businesses](src/public_records/sources/fincen_msb/README.md) | `FINCEN-MSB` | unknown — verify; data.gov: CC0 | organizations | none |
+| [HHS OIG exclusions (LEIE)](src/public_records/sources/hhs_oig_leie/README.md) | `HHS-OIG-LEIE` | see [oig.hhs.gov](https://oig.hhs.gov/exclusions/) | persons, organizations | `NPI_NUMBER`; `OTHER_ID` `UPIN` |
+| [FinCEN money services businesses](src/public_records/sources/fincen_msb/README.md) | `FINCEN-MSB` | see [msb.fincen.gov](https://msb.fincen.gov/); data.gov: CC0 | organizations | none |
 | [FDA wholesale distributors and 3PLs](src/public_records/sources/fda_wdd_3pl/README.md) | `FDA-WDD-3PL` | public domain | organizations (one per facility licence) | `OTHER_ID` `LICENSE_<STATE>` |
 | [GLEIF Golden Copy](src/public_records/sources/gleif/README.md) | `GLEIF` | CC0 1.0 | organizations, with parent, branch and fund relationships | `LEI_NUMBER`, `REF_LEI_ID`; `NATIONAL_ID` `REGISTRATION_NUMBER` (+ `OGRN` / `OGRNIP` / `USCC` subtype); `OTHER_ID` `CIK` |
 
 Each source's README gives its URL, refresh cadence, record shape and identifier typing.
 [`sources.yaml`](src/public_records/sources.yaml) holds the download URL, the pinned snapshot (bytes and
-sha256), the cadence and the full licence statement with the URL that makes it. "Unknown — verify" means
-the publisher states no terms we could find; check them before you redistribute the output.
+sha256), the cadence and the full licence statement with the URL that makes it; where we found no
+statement, it points to the publisher's site.
+
+This repository ships no source data. `build` downloads each file from its publisher, and you obtain
+and use the data under that publisher's terms. The test fixtures are synthetic, apart from a few GLEIF
+Golden Copy rows (CC0).
 
 ## Install
 
@@ -217,5 +221,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). To add a source: add its entry to `sourc
 
 ## License
 
-Apache-2.0; see [LICENSE](LICENSE). The data each source publishes is under that publisher's terms, listed
-above.
+The code is licensed under Apache-2.0; see [LICENSE](LICENSE). The repository ships no source data: the
+data each source publishes is obtained from that publisher and used under its terms (see [Sources](#sources)).

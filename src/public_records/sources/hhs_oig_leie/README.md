@@ -4,7 +4,7 @@
 | --- | --- |
 | Source | HHS Office of Inspector General List of Excluded Individuals/Entities (LEIE), `UPDATED.csv` |
 | Publisher URL | <https://oig.hhs.gov/exclusions/exclusions_list.asp> |
-| Licence / terms | Unknown — verify (no reuse or copyright statement found on the exclusions pages) |
+| Licence / terms | See the publisher's site, <https://oig.hhs.gov/exclusions/>. This repository ships no data; obtain it from the publisher under its terms |
 | Refresh cadence | Monthly; the file is replaced with the complete current list |
 | Pinned snapshot | `UPDATED.csv` (sha256 in `sources.yaml`); a fresh download differs once the month turns |
 | Mapping | [`hhs_oig_leie.yaml`](hhs_oig_leie.yaml); no rows hook |

@@ -4,7 +4,7 @@
 | --- | --- |
 | Source | US Department of Labor, Wage and Hour Division (WHD) compliance actions (WHISARD) |
 | Publisher URL | <https://dataportal.dol.gov/> (official, needs a free API key); pinned from the public mirror <https://labordata.bunkum.us/whisard> |
-| Licence / terms | Mirror metadata: Public Domain Mark 1.0 for the source data. DOL: federal materials "are generally part of the public domain" and must not imply DOL endorsement. The Open Data Portal dataset licence: unknown — verify |
+| Licence / terms | Mirror metadata: Public Domain Mark 1.0 for the source data. DOL: federal materials "are generally part of the public domain" and must not imply DOL endorsement. For the Open Data Portal dataset see <https://dataportal.dol.gov/>. This repository ships no data; obtain it from the publisher under its terms |
 | Refresh cadence | WHD refreshes roughly quarterly; the mirror checks daily |
 | Pinned snapshot | `whd_whisard_nv.csv`, the mirror's Nevada cases (sha256 in `sources.yaml`) |
 | Mapping | [`us_labor_violations.yaml`](us_labor_violations.yaml); no rows hook |

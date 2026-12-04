@@ -4,7 +4,7 @@
 | --- | --- |
 | Source | FinCEN Money Services Business (MSB) Registrant Search, the page's "download in Excel" export (tab-separated text) |
 | Publisher URL | <https://msb.fincen.gov/> |
-| Licence / terms | Unknown — verify on msb.fincen.gov. FinCEN pages state no reuse terms; data.gov lists the dataset as CC0 |
+| Licence / terms | See the publisher's site, <https://msb.fincen.gov/>; data.gov lists the dataset as CC0. This repository ships no data; obtain it from the publisher under its terms |
 | Refresh cadence | Weekly |
 | Pinned snapshot | `msb_registrants.tsv` (POST `site=AA`; sha256 in `sources.yaml`); a fresh download differs every week |
 | Mapping | [`fincen_msb.yaml`](fincen_msb.yaml); rows hook in [`mapper.py`](mapper.py) |

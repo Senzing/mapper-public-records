@@ -15,6 +15,8 @@ This project adheres to [Semantic Versioning].
   selection is gone, with the `--all-rows` option and the `select` blocks in the source YAML.
 - GLEIF writes one output file, `gleif.jsonl`, and streams the Golden Copy without holding the records
   in memory.
+- Sources whose publisher states no reuse terms point to the publisher's site instead of saying
+  "unknown — verify"; the README says the repository ships no source data.
 
 ## [0.1.0] - 2026-12-04
 

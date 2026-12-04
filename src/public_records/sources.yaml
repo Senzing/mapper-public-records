@@ -11,10 +11,11 @@
 #   snapshot   the data date of the pinned file (publisher date, else HTTP Last-Modified)
 #   retrieved  when the pinned file was downloaded
 #   cadence    how often the publisher refreshes it
-#   licence    what the publisher states about reuse, with the URL that states it ("unknown — verify"
-#              when nothing explicit was found)
+#   licence    what the publisher states about reuse, with the URL that states it; where we found no
+#              statement, a pointer to the publisher's site
 #
-# Terms were checked 2026-12-04. SBA, SAM.gov and the CCB publish dated file names; IRS, HHS OIG, FinCEN,
+# This repository ships no source data: `build` downloads each file from its publisher, and the data is
+# used under that publisher's terms. Terms were checked 2026-12-04. SBA, SAM.gov and the CCB publish dated file names; IRS, HHS OIG, FinCEN,
 # FDA and the DOL mirror replace the file at a fixed URL, so a fresh fetch of those differs from the pin.
 settings:
   provenance_log: provenance.tsv  # appended under --dl: time, source, kind, bytes, sha256, url per download
@@ -58,8 +59,8 @@ sources:
     licence: >-
       Mirror metadata gives source_license Public Domain Mark 1.0 (https://labordata.bunkum.us/whisard.json) and
       sets no licence of its own. DOL: federal materials "are generally part of the public domain" and may not be
-      used to imply DOL endorsement (https://www.dol.gov/general/aboutdol/copyright). The DOL Open Data Portal
-      dataset licence itself: unknown — verify.
+      used to imply DOL endorsement (https://www.dol.gov/general/aboutdol/copyright). For the DOL Open Data
+      Portal dataset itself see https://dataportal.dol.gov/. This repository ships no data; obtain it from the publisher under its terms.
     files:
       data:
         file: whd_whisard_nv.csv
@@ -94,8 +95,8 @@ sources:
     retrieved: 2026-11-01
     cadence: not stated (the list says "Current as of <date>")
     licence: >-
-      unknown — verify. The site states no reuse terms; its disclaimer gives no warranty of accuracy
-      (https://ccb.nv.gov/disclaimer/) and the footer reads "Copyright © 2026 Nevada Cannabis Compliance Board".
+      See the publisher's site, https://ccb.nv.gov/ (and its disclaimer, https://ccb.nv.gov/disclaimer/).
+      This repository ships no data; obtain it from the publisher under its terms.
     files:
       data:
         file: Cannabis-Establishment-List-10.02.26_V.2.xlsx
@@ -135,7 +136,8 @@ sources:
     snapshot: 2026-11-10  # HTTP Last-Modified
     retrieved: 2026-12-04
     cadence: monthly ("Every month, this file is replaced with the most current version")
-    licence: unknown — verify (no reuse or copyright statement found on oig.hhs.gov/exclusions)
+    licence: >-
+      See the publisher's site, https://oig.hhs.gov/exclusions/. This repository ships no data; obtain it from the publisher under its terms.
     files:
       data:
         file: UPDATED.csv
@@ -154,8 +156,8 @@ sources:
     retrieved: 2026-11-01
     cadence: weekly (https://www.fincen.gov/questions-answers-general-information-about-msb-registrant-search-web-page)
     licence: >-
-      unknown — verify on msb.fincen.gov: FinCEN pages state no reuse terms; data.gov lists the dataset as CC0
-      (https://catalog.data.gov/dataset/money-services-business-msb-registrant-search).
+      See the publisher's site, https://msb.fincen.gov/; data.gov lists the dataset as CC0
+      (https://catalog.data.gov/dataset/money-services-business-msb-registrant-search). This repository ships no data; obtain it from the publisher under its terms.
     files:
       data:
         file: msb_registrants.tsv

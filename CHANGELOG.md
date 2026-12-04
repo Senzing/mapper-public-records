@@ -7,6 +7,11 @@ This project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
+### Changed in Unreleased
+
+- IRS exempt organizations, HHS OIG exclusions and FDA wholesale distributors are pinned to the current
+  publisher files (IRS 2026-11-09, HHS OIG 2026-11-10, FDA 2026-12-04).
+
 ## [0.1.0] - 2026-12-04
 
 ### Added to 0.1.0

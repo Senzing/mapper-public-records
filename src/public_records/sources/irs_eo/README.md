@@ -21,6 +21,7 @@ dictionary decodes them. `ICO` is an "in care of" contact, not the organization,
 | --- | --- |
 | `EIN` | `TAX_ID_TYPE` `EIN`, `TAX_ID_COUNTRY` `US` |
 
-## Row selection
+## Rows
 
-Address in Las Vegas, NV. `--all-rows` maps the whole state file.
+Every organization in the pinned file is mapped. The IRS publishes the extract as one file per state
+(and per region); the pin is the Nevada file, `eo_nv.csv`.

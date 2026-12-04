@@ -48,9 +48,9 @@ def test_build_fetches_maps_and_gates(remote, tmp_path, capsys):
     assert run(remote, tmp_path, "--engine-config", str(CONFIG), "--analyzer", analyzer) == 0
     out = capsys.readouterr().out
     assert "ALL GATES PASSED" in out and "PASS analyzer" in out
-    assert [r["RECORD_ID"] for r in read_jsonl(tmp_path / "out" / "irs_eo.jsonl")] == ["000000001"]
-    assert len(read_jsonl(tmp_path / "out" / "sam_exclusions.jsonl")) == 4
-    assert len(read_jsonl(tmp_path / "out" / "gleif-london.jsonl")) == 3
+    assert [r["RECORD_ID"] for r in read_jsonl(tmp_path / "out" / "irs_eo.jsonl")] == ["000000001", "000000002"]
+    assert len(read_jsonl(tmp_path / "out" / "sam_exclusions.jsonl")) == 5
+    assert len(read_jsonl(tmp_path / "out" / "gleif.jsonl")) == 7  # every LEI but the annulled one
     provenance = (tmp_path / "dl" / SETTINGS["provenance_log"]).read_text(encoding="utf-8").splitlines()
     assert len(provenance) == 6  # IRS + SAM + the four GLEIF files
     # a second run reuses the verified downloads, even with --no-fetch
@@ -124,7 +124,7 @@ def test_build_with_the_senzing_json_analyzer(remote, tmp_path):
 
 
 def test_map_command(tmp_path, capsys):
-    assert cli.main(["map", "irs-eo", str(tmp_path), str(FIXTURES / "sources" / "irs_eo.csv"), "--all-rows"]) == 0
+    assert cli.main(["map", "irs-eo", str(tmp_path), str(FIXTURES / "sources" / "irs_eo.csv")]) == 0
     assert len(read_jsonl(tmp_path / "irs_eo.jsonl")) == 2
     assert "irs_eo.jsonl" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="lei2, rr, repex, registration_authorities"):

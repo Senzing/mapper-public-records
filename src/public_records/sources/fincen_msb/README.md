@@ -29,6 +29,7 @@ Identical rows (the same registrant listed twice) are kept once.
 
 None: the export carries no identifier.
 
-## Row selection
+## Rows
 
-Address in Las Vegas, NV. `--all-rows` maps the whole registry.
+Every registrant in the export is mapped. Rows with neither a street nor a city are the legend printed
+at the foot of the export, not registrants, and are skipped; a repeated identical registrant is kept once.

@@ -1,4 +1,4 @@
-# GLEIF Golden Copy (CC0) -> GLEIF records, one file per city below. public_records.sources.gleif.mapper
+# GLEIF Golden Copy (CC0) -> GLEIF records, every mapped LEI in one file. public_records.sources.gleif.mapper
 # reads this; everything source-specific that is data rather than logic lives here. Where the files come
 # from (the pinned publish, its hashes and licence) is in public_records/sources.yaml.
 #
@@ -17,22 +17,10 @@ senzing_config: [gleif_config_updates.gtc, ../../config/national_id_subtype.gtc]
 data_source: GLEIF
 record_type: ORGANIZATION
 domain: GLEIF  # REL_ANCHOR_DOMAIN / REL_POINTER_DOMAIN; anchor and pointer keys are LEIs
-# --all-rows writes every mapped record (no city selection) to the output pattern with this name.
-all_rows_name: all
 
 # Entity records whose Registration.RegistrationStatus is listed here are not mapped: ANNULLED = issued
 # in error; DUPLICATE = a second LEI for an entity that has another (the surviving LEI is mapped).
 skip_registration_status: [ANNULLED, DUPLICATE]
-
-# CORD's selection rule. An address is ONE legal or headquarters address (any of its language forms:
-# the native one, ALTERNATIVE_LANGUAGE_* and *_ASCII_TRANSLITERATED_*), its parts joined with ", " and
-# lower-cased. A record is kept for a city when one of its addresses holds a city token as a WHOLE token
-# (start, space, comma or hyphen before; end, space or comma after) and every `require` token too.
-# GLEIF regions are ISO 3166-2 ("US-NV"), so the hyphen boundary makes "nv" match "us-nv".
-cities:
-  lasvegas: {tokens: [las vegas], require: [nv]}
-  london: {tokens: [london]}
-  moscow: {tokens: [moscow, москва]}
 
 # CSV column groups. {n} is the 1-based repeat index of a repeated group.
 columns:
@@ -78,7 +66,7 @@ name_types:
   PREFERRED_ASCII_TRANSLITERATED_LEGAL_NAME: AKA
   AUTO_ASCII_TRANSLITERATED_LEGAL_NAME: AKA
 
-# Address kind -> (ADDR_TYPE, the address group the city selection treats it as). Headquarters are the
+# Address kind -> ADDR_TYPE. Headquarters are the
 # physical location, so BUSINESS (weighted for organizations); a legal address identical to the
 # headquarters is emitted once, as BUSINESS. Unlisted other-address types are not mapped.
 address_types:
@@ -134,7 +122,7 @@ relationship_roles:
   IS_FEEDER_TO: FEEDER_TO
 relationship_status: ACTIVE
 skip_relationship_registration_status: [ANNULLED, RETIRED]
-# A REL_POINTER is emitted only when its parent LEI is itself in the demo files (any city); the target
+# A REL_POINTER is emitted only when its parent LEI is itself mapped (in lei2, not skipped above); the target
 # then carries the one REL_ANCHOR (domain above, key = its LEI). Every parent LEI, loaded or not, is
 # also kept at the root under these payload keys ("; "-joined).
 relationship_payload:

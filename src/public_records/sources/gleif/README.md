@@ -40,9 +40,8 @@ skipped. The zips are streamed, never extracted.
 `gleif.yaml` lists the authorities; every code in it is checked against the GLEIF Registration
 Authorities list before mapping.
 
-## Row selection
+## Rows
 
-One output file per city in `gleif.yaml` (`gleif-lasvegas.jsonl`, `gleif-london.jsonl`,
-`gleif-moscow.jsonl`): a record is kept for a city when one of its legal or headquarters addresses
-holds the city token (and `NV` for Las Vegas) as a whole token. `--all-rows` writes every record to
-`gleif-all.jsonl`.
+Every LEI in `lei2` is mapped, to one output file (`gleif.jsonl`), except registrations whose status
+is `ANNULLED` (issued in error) or `DUPLICATE` (a second LEI for an entity that has another; the surviving
+LEI is mapped). Relationships are taken only when `ACTIVE` and not themselves annulled or retired.

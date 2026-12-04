@@ -4,7 +4,7 @@
 # Per source:
 #   mapper     the package under public_records/sources/ that maps it
 #   spec       its mapping YAML, relative to that package
-#   output     output file name (or pattern) written under --out
+#   output     output file name written under --out
 #   files      kind -> {file, url, sha256 [, bytes] [, post_data] [, member_sha256] [, paged]}: every download
 #              is verified against `sha256` (and, for a zip, its single member against `member_sha256`).
 #              A mismatch fails the build unless --accept-new, which prints the new hash to pin here.
@@ -188,7 +188,7 @@ sources:
   GLEIF:
     mapper: gleif
     spec: gleif.yaml
-    output: "gleif-{name}.jsonl"  # one file per city in gleif.yaml
+    output: gleif.jsonl
     # Pinned to the 2026-11-02 08:00 publish (dated API: .../publishes/<kind>/YYYYMMDD-HHMM). --latest asks
     # `latest_api` for the newest publish instead and accepts its new hashes.
     landing: https://www.gleif.org/en/lei-data/gleif-golden-copy/download-the-golden-copy

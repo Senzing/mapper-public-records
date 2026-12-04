@@ -21,7 +21,7 @@ sheet name (`LIST` payload).
 | --- | --- |
 | `LicenseNumber` | `OTHER_ID_TYPE` `LICENSE_NV`, `OTHER_ID_COUNTRY` `US` (a state-issued licence: the crosswalk puts the state in the type) |
 
-## Row selection
+## Rows
 
-The list has no address, so Las Vegas is approximated by `County` = `CLARK`. `--all-rows` maps every
-licence.
+Every licence on the `ACTIVE LICENSE LIST` sheet is mapped. Blank rows, and the status legend in the
+unnamed columns right of `County`, are skipped.

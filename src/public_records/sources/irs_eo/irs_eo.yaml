@@ -5,10 +5,6 @@ data_source: IRS-EO
 record_type: ORGANIZATION
 record_id: EIN
 encoding: utf-8-sig
-select:
-  address: [STREET, CITY, STATE, ZIP]
-  city: las vegas
-  state: nv
 features:
   - constants: {NAME_TYPE: PRIMARY}
     columns: {NAME_ORG: NAME}

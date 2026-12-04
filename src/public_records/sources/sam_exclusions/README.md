@@ -29,6 +29,6 @@ One record per exclusion; `RECORD_ID` is the SAM Number. Individuals and firms s
 | `CAGE` | `OTHER_ID_TYPE` `CAGE` (the crosswalk gives CAGE no issuing country) |
 | `NPI` | `NPI_NUMBER` (`0000000000` means none) |
 
-## Row selection
+## Rows
 
-Address in Las Vegas, NV. `--all-rows` maps every active exclusion.
+Every exclusion in the extract is mapped (the public extract lists active exclusions).

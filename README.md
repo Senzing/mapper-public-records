@@ -101,18 +101,18 @@ FAILED: dl/IRS-EO/eo_nv.csv: 2356626 bytes, sha256 a917a48fâ€¦ (pinned 1a833e82â
 | `--accept-new` | use a file whose sha256 differs from its pin, and print the bytes and sha256 to pin |
 | `--latest` | GLEIF only: take the newest Golden Copy publish instead of the pinned one (implies `--accept-new`) |
 | `--no-fetch` | use only what is already in `--dl` (still verified) |
-| `--all-rows` | skip each source's row selection |
 
 Most sources replace their file at a fixed URL (IRS, HHS OIG, FinCEN and FDA monthly to daily), so a
 fresh download of those needs `--accept-new`. SBA, SAM.gov and the CCB publish dated file names: to
 refresh them, update the URL and file name in `sources.yaml` first. Each download is logged to
 `provenance.tsv` in `--dl`.
 
-### Row selection
+### Rows
 
-The YAML specs carry the selection the Senzing demo data uses: records whose address is in Las Vegas,
-Nevada (Clark County for the cannabis list, which has no address; Las Vegas, London and Moscow for
-GLEIF). Pass `--all-rows` to map every record, or change the `select` block in a source's YAML.
+Every source maps every record in its file. The only rows left out are ones that are not records: the
+legend at the foot of the FinCEN export, blank rows and legend columns in the cannabis workbook, GLEIF
+registrations that are `ANNULLED` or `DUPLICATE`, and a repeat of an identical row in the sources whose
+`RECORD_ID` is a digest. Each source README says which apply.
 
 ## Engine configuration
 
@@ -189,7 +189,7 @@ Run the checks on any file with `check-ids` and `check-shape`.
 ## How a source is mapped
 
 Everything source-specific that is data lives in the source's YAML: data source, record type, record
-id, row selection, features (source column to attribute, with constants such as `NAME_TYPE`) and
+id, features (source column to attribute, with constants such as `NAME_TYPE`) and
 payload. The shared engine in [`common.py`](src/public_records/common.py) documents the spec keys. A
 source with a quirk of its own (a workbook, a trailing legend, a licence typed by its issuing state) adds
 a small `rows` hook in its `mapper.py`; the columns the hook reads come from the YAML too. GLEIF, with

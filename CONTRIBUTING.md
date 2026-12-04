@@ -68,7 +68,7 @@ python -m pip install --no-deps --editable .
 ### Coding conventions
 
 - Python 3.11 or later, PEP 8, 120-character lines; `pylint $(git ls-files '*.py')` must be clean.
-- Data, not code: source columns, labels, null values, selection rules and identifier types belong in the
+- Data, not code: source columns, labels, null values, row rules and identifier types belong in the
   source's YAML, never in `mapper.py`.
 - Identifiers follow the Senzing identifier crosswalk: an id the source labels is mapped as labelled; a type
   is inferred only when the source gives none; a generic id gets a blank `*_TYPE`; types are canonical

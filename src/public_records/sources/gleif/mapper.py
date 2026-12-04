@@ -1,8 +1,9 @@
-"""GLEIF Golden Copy -> GLEIF records (gleif-<city>.jsonl); mapping data in gleif.yaml.
+"""GLEIF Golden Copy -> GLEIF records (one JSONL file); mapping data in gleif.yaml.
 
-The three Golden Copy CSV zips are streamed, never extracted:
-  lei2   entity records -> Senzing records for every LEI whose legal/headquarters address is in a city
-  rr     ACTIVE parent / branch / fund relationships -> REL_POINTERs between selected LEIs (and the
+The three Golden Copy CSV zips are streamed, never extracted, and no record is held in memory:
+  lei2   entity records -> one Senzing record per LEI (read twice: first for the set of mapped LEIs,
+         then to write the records)
+  rr     ACTIVE parent / branch / fund relationships -> REL_POINTERs between mapped LEIs (and the
          target's REL_ANCHOR); every parent LEI is also kept as a payload value
   repex  reporting exceptions (why no parent is reported) -> payload
 gleif.yaml's registration-authority table is checked against GLEIF's RA list first.
@@ -18,9 +19,10 @@ import re
 import sys
 import zipfile
 from collections import defaultdict
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from public_records.common import clean, token_regex
+from public_records.common import clean
 
 csv.field_size_limit(1 << 24)
 
@@ -68,15 +70,10 @@ def expand(group, n):
 class GleifMapper:
     """Maps lei2 rows to Senzing records and adds the level-2 relationships and exceptions."""
 
-    def __init__(self, spec, all_rows=False):
-        self.spec, self.all_rows = spec, all_rows
+    def __init__(self, spec):
+        self.spec = spec
         self.col = spec["columns"]
         self.nulls = {str(v).upper() for v in spec["null_values"]}
-        self.cities = {
-            name: ([token_regex(t.lower(), left=" ,-") for t in rule["tokens"]],
-                   [token_regex(t.lower(), left=" ,-") for t in rule.get("require", [])])
-            for name, rule in spec["cities"].items()
-        }
         self.authorities = spec["registration_authorities"]
         self.placeholders = set(spec.get("placeholder_authorities", []))
 
@@ -90,7 +87,7 @@ class GleifMapper:
                 yield g["prefix"], g.get("kind"), g.get("type")
 
     def addresses(self, row):
-        """[(ADDR_TYPE, attrs, selection text)] for every mapped address, deduplicated."""
+        """[(ADDR_TYPE, attrs)] for every mapped address, deduplicated."""
         col, out, seen = self.col, [], {}
         for prefix, kind, type_col in self.address_groups():
             kind = kind or clean(row.get(type_col))
@@ -113,28 +110,14 @@ class GleifMapper:
             attrs = {k: v for k, v in attrs.items() if v}
             if not attrs:
                 continue
-            text = ", ".join(v for v in [*lines, part(col["address_city"]), region,
-                                         part(col["address_country"]), part(col["address_postal"])] if v).lower()
             key = tuple(sorted(attrs.items()))
             if key in seen:  # identical legal + headquarters: keep it once, as BUSINESS
                 if addr_type == "BUSINESS":
-                    out[seen[key]] = ("BUSINESS", attrs, text)
+                    out[seen[key]] = ("BUSINESS", attrs)
                 continue
             seen[key] = len(out)
-            out.append((addr_type, attrs, text))
+            out.append((addr_type, attrs))
         return out
-
-    def select(self, addresses):
-        """City names whose rule one of the addresses satisfies (every record under --all-rows)."""
-        if self.all_rows:
-            return [self.spec["all_rows_name"]]
-        found = []
-        for name, (tokens, required) in self.cities.items():
-            for _, _, text in addresses:
-                if any(t.search(text) for t in tokens) and all(r.search(text) for r in required):
-                    found.append(name)
-                    break
-        return found
 
     # -- names and ids
 
@@ -189,16 +172,17 @@ class GleifMapper:
                 out[key] = v
         return out
 
+    def mapped_lei(self, row):
+        """The row's LEI, or "" when its registration status is skipped (or it has no LEI)."""
+        if clean(row.get(self.col["registration_status"])) in self.spec["skip_registration_status"]:
+            return ""
+        return clean(row.get(self.col["lei"]))
+
     def record(self, row):
-        """(record, [city]) for a lei2 row, or (None, []) when it is skipped or in no city."""
-        status = clean(row.get(self.col["registration_status"]))
-        if status in self.spec["skip_registration_status"]:
-            return None, []
-        addresses = self.addresses(row)
-        cities = self.select(addresses)
-        if not cities:
-            return None, []
-        lei = clean(row.get(self.col["lei"]))
+        """The Senzing record for a lei2 row, or None when it is not mapped."""
+        lei = self.mapped_lei(row)
+        if not lei:
+            return None
         # REF_LEI_ID repeats the record's own LEI as an A1ES feature (registered by gleif_config_updates.gtc
         # next to this module): only GLEIF records carry it, so two LEIs never co-resolve, however much
         # else (a fund family's shared registration number) they have in common.
@@ -213,22 +197,22 @@ class GleifMapper:
         created = clean(row.get(self.col["creation_date"]))[:10]
         if created:
             features.append({"REGISTRATION_DATE": created})
-        features += [{"ADDR_TYPE": t, **a} for t, a, _ in addresses]
+        features += [{"ADDR_TYPE": t, **a} for t, a in self.addresses(row)]
         rec = {"DATA_SOURCE": self.spec["data_source"], "RECORD_ID": lei, "FEATURES": features}
         rec.update(self.payload(row))
-        return rec, cities
+        return rec
 
     # -- level 2
 
-    def relationships(self, rr_rows, selected):
-        """{child LEI: [(role, parent LEI)]} for ACTIVE relationships whose child is selected."""
+    def relationships(self, rr_rows, mapped):
+        """{child LEI: [(role, parent LEI)]} for ACTIVE relationships whose child is mapped."""
         col, roles = self.col, self.spec["relationship_roles"]
         skip = set(self.spec["skip_relationship_registration_status"])
         out = defaultdict(list)
         for row in rr_rows:
             child = clean(row.get(col["rr_child"]))
             role = roles.get(clean(row.get(col["rr_type"])))
-            if child not in selected or not role:
+            if child not in mapped or not role:
                 continue
             if clean(row.get(col["rr_status"])) != self.spec["relationship_status"]:
                 continue
@@ -239,14 +223,14 @@ class GleifMapper:
                 out[child].append((role, parent))
         return out
 
-    def exceptions(self, repex_rows, selected):
-        """{LEI: {payload key: reasons}} for selected LEIs."""
+    def exceptions(self, repex_rows, mapped):
+        """{LEI: {payload key: reasons}} for mapped LEIs."""
         col, keys = self.col, self.spec["exception_payload"]
         out = defaultdict(dict)
         for row in repex_rows:
             lei = clean(row.get(col["repex_lei"]))
             key = keys.get(clean(row.get(col["repex_category"])))
-            if lei not in selected or not key:
+            if lei not in mapped or not key:
                 continue
             reasons = [clean(row.get(col["repex_reason"].format(n=n)))
                        for n in range(1, col["repex_reason_repeat"] + 1)]
@@ -257,60 +241,65 @@ class GleifMapper:
                 out[lei][key] = "; ".join(merged)
         return out
 
-    def link(self, records, rels, excs):
-        """Add REL_POINTERs (to loaded parents), the targets' REL_ANCHOR and the level-2 payload."""
-        domain, payload_keys = self.spec["domain"], self.spec["relationship_payload"]
-        targets = {parent for pairs in rels.values() for _, parent in pairs if parent in records}
-        for lei, rec in records.items():
-            if lei in targets:
-                rec["FEATURES"].append({"REL_ANCHOR_DOMAIN": domain, "REL_ANCHOR_KEY": lei})
-            for role, parent in rels.get(lei, []):
-                if parent in records:
-                    rec["FEATURES"].append({"REL_POINTER_DOMAIN": domain, "REL_POINTER_KEY": parent,
-                                            "REL_POINTER_ROLE": role})
-                key = payload_keys.get(role)
-                if key:
-                    rec[key] = "; ".join(filter(None, [rec.get(key), parent]))
-            rec.update(excs.get(lei, {}))
+    def link(self, rec, level2):
+        """Add the record's REL_POINTERs (to mapped parents), its REL_ANCHOR and its level-2 payload."""
+        lei, domain, payload_keys = rec["RECORD_ID"], self.spec["domain"], self.spec["relationship_payload"]
+        if lei in level2.targets:
+            rec["FEATURES"].append({"REL_ANCHOR_DOMAIN": domain, "REL_ANCHOR_KEY": lei})
+        for role, parent in level2.relationships.get(lei, []):
+            if parent in level2.mapped:
+                rec["FEATURES"].append({"REL_POINTER_DOMAIN": domain, "REL_POINTER_KEY": parent,
+                                        "REL_POINTER_ROLE": role})
+            key = payload_keys.get(role)
+            if key:
+                rec[key] = "; ".join(filter(None, [rec.get(key), parent]))
+        rec.update(level2.exceptions.get(lei, {}))
 
 
-def select_records(mapper, lei2_rows):
-    """({LEI: record}, {city: [LEI]}) for every lei2 row the mapper selects."""
-    records, cities, read = {}, defaultdict(list), 0
+@dataclass
+class Level2:
+    """The mapped LEIs and their level-2 data: relationships, the parents they point at and exceptions."""
+
+    mapped: set
+    relationships: dict
+    exceptions: dict
+    targets: set = field(init=False)
+
+    def __post_init__(self):
+        self.targets = {parent for pairs in self.relationships.values() for _, parent in pairs
+                        if parent in self.mapped}
+
+
+def mapped_leis(mapper, lei2_rows):
+    """The set of LEIs the build maps (first pass over lei2)."""
+    leis, read = set(), 0
     for row in lei2_rows:
         read += 1
-        rec, found = mapper.record(row)
-        for city in found:
-            cities[city].append(rec["RECORD_ID"])
-        if rec:
-            records[rec["RECORD_ID"]] = rec
-    print(f"lei2: read {read:,}, selected {len(records):,}", file=sys.stderr)
-    return records, cities
+        lei = mapper.mapped_lei(row)
+        if lei:
+            leis.add(lei)
+    print(f"lei2: read {read:,}, mapped {len(leis):,}", file=sys.stderr)
+    return leis
 
 
-def write_outputs(records, cities, names, out_dir, output):
-    """One JSONL file per name (records sorted by LEI); return [(path, records)]."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    written = []
-    for name in names:
-        path = out_dir / output.format(name=name)
-        with open(path, "w", encoding="utf-8") as handle:
-            for lei in sorted(cities[name]):
-                handle.write(json.dumps(records[lei], ensure_ascii=False) + "\n")
-        written.append((path, len(cities[name])))
-    return written
-
-
-def build(spec, files, out_dir, output, select_all=False):
-    """Map the Golden Copy `files` ({kind: path}); write one `output` file per city; return [(path, records)]."""
+def build(spec, files, out_dir, output):
+    """Map the Golden Copy `files` ({kind: path}) to the one JSONL file `output`; return [(path, records)]."""
     check_authorities(spec, files["registration_authorities"])
-    mapper = GleifMapper(spec, all_rows=select_all)
-    records, cities = select_records(mapper, rows(files["lei2"]))
-    rels = mapper.relationships(rows(files["rr"]), records)
-    excs = mapper.exceptions(rows(files["repex"]), records)
-    mapper.link(records, rels, excs)
-    pointers = sum(1 for r in records.values() for f in r["FEATURES"] if "REL_POINTER_KEY" in f)
-    print(f"rr: {sum(map(len, rels.values())):,} relationships of selected children, {pointers:,} to loaded "
-          f"parents; repex: {len(excs):,} LEIs with exceptions", file=sys.stderr)
-    names = [spec["all_rows_name"]] if select_all else list(spec["cities"])
-    return write_outputs(records, cities, names, out_dir, output)
+    mapper = GleifMapper(spec)
+    mapped = mapped_leis(mapper, rows(files["lei2"]))
+    level2 = Level2(mapped, mapper.relationships(rows(files["rr"]), mapped),
+                    mapper.exceptions(rows(files["repex"]), mapped))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path, written, pointers = out_dir / output, 0, 0
+    with open(path, "w", encoding="utf-8") as handle:
+        for row in rows(files["lei2"]):
+            rec = mapper.record(row)
+            if rec is None:
+                continue
+            mapper.link(rec, level2)
+            pointers += sum(1 for f in rec["FEATURES"] if "REL_POINTER_KEY" in f)
+            handle.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            written += 1
+    print(f"rr: {sum(map(len, level2.relationships.values())):,} relationships of mapped children, {pointers:,} "
+          f"to mapped parents; repex: {len(level2.exceptions):,} LEIs with exceptions", file=sys.stderr)
+    return [(path, written)]

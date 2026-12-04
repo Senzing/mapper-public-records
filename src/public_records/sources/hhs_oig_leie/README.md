@@ -24,6 +24,6 @@ value; those are dropped.
 | `NPI` | `NPI_NUMBER` |
 | `UPIN` | `OTHER_ID_TYPE` `UPIN`, `OTHER_ID_COUNTRY` `US` |
 
-## Row selection
+## Rows
 
-Address in Las Vegas, NV. `--all-rows` maps the whole list.
+Every row of the file is mapped; a repeated identical row is kept once.

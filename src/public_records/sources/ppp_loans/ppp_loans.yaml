@@ -3,7 +3,7 @@
 # borrowers that share nothing else.
 #
 # Individual borrowers: BusinessType labels some loans as made to an individual (sole proprietorship,
-# self-employed individual, independent contractor; 78 of the 5,141 Las Vegas loans in the 2024-09-30
+# self-employed individual, independent contractor; 12,846 of the 968,524 loans in the 2024-09-30
 # file). The source gives only one free-text BorrowerName, and for those loans it holds a person's name
 # about as often as a company name ("... LLC", "... INC", trade names). The Entity Specification says not
 # to parse a single name field and to use NAME_FULL when person-vs-organization is unknown, and to omit
@@ -21,10 +21,6 @@ record_type:
 record_id: LoanNumber
 encoding: cp1252
 null_values: ["", Unanswered, Unknown/NotStated]
-select:
-  address: [BorrowerAddress, BorrowerCity, BorrowerState, BorrowerZip]
-  city: las vegas
-  state: nv
 features:
   - constants: {NAME_TYPE: PRIMARY}
     columns: {NAME_ORG: BorrowerName}

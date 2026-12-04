@@ -21,8 +21,8 @@ share nothing else.
 | no `RECORD_TYPE`, `NAME_FULL` | `BusinessType` is Sole Proprietorship, Self-Employed Individuals or Independent Contractors |
 
 The individual business types are not mapped as `PERSON`: the file gives one free-text `BorrowerName`,
-and for those loans it holds a company or trade name about as often as a person's name (78 of the 5,141
-Las Vegas loans in the 2024-09-30 file; many end in LLC or INC). The Entity Specification says not to
+and for those loans it holds a company or trade name about as often as a person's name (12,846 of the
+968,524 loans in the 2024-09-30 file are of these types; many of their names end in LLC or INC). The Entity Specification says not to
 parse a single name field, to use `NAME_FULL` when person or organization is unknown and to omit
 `RECORD_TYPE` when the type is unknown.
 
@@ -30,6 +30,6 @@ parse a single name field, to use `NAME_FULL` when person or organization is unk
 
 None: the file carries no borrower identifier. `NAICSCode`, demographics and the loan amounts are payload.
 
-## Row selection
+## Rows
 
-Borrower address in Las Vegas, NV (whole-token match). `--all-rows` maps every loan.
+Every loan in the file is mapped.

@@ -26,6 +26,6 @@ Licences are state-issued, so the crosswalk puts the issuing state in the type. 
 from `License_State` (`US-NV` becomes `LICENSE_NV`); the columns and the type template are in the
 `license_id` block of the YAML. A licence with no issuing state is not mapped as an identifier.
 
-## Row selection
+## Rows
 
-Facility address in Las Vegas, NV. `--all-rows` maps every facility.
+Every row of the file is mapped; a repeated identical facility licence is kept once.

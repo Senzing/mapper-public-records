@@ -1,7 +1,6 @@
-"""The shared mapping engine: selection, RECORD_ID, RECORD_TYPE, features, payload and duplicates."""
+"""The shared mapping engine: RECORD_ID, RECORD_TYPE, features, payload and duplicates."""
 
 import hashlib
-import json
 
 import pytest
 from conftest import read_jsonl, zip_file
@@ -25,28 +24,6 @@ def test_clean_collapses_whitespace():
 def test_is_zero():
     assert common.is_zero("0") and common.is_zero("0.00")
     assert not common.is_zero("1.5") and not common.is_zero("abc")
-
-
-@pytest.mark.parametrize("text,found", [("las vegas, nv", True), ("north las vegas, nv", True),
-                                        ("las vegasx, nv", False), ("atlas vegas, nv", False)])
-def test_token_regex_whole_tokens(text, found):
-    assert bool(common.token_regex("las vegas").search(text)) is found
-
-
-def test_selector_address_rule():
-    keep = common.selector({"address": ["street", "city", "state"], "city": "las vegas", "state": "nv"})
-    assert keep({"street": "1 Main", "city": "Las Vegas", "state": "NV"})
-    assert keep({"street": "1 Main, Las Vegas", "city": "", "state": "US-NV"})  # hyphen boundary for the state
-    assert not keep({"street": "1 Main", "city": "Las Vegas", "state": "NM"})
-    assert not keep({"street": "1 Main", "city": "Reno", "state": "NV"})
-
-
-def test_selector_equals_and_none():
-    keep = common.selector({"column": "County", "equals": ["clark"]})
-    assert keep({"County": " CLARK "}) and not keep({"County": "WASHOE"}) and not keep({})
-    assert common.selector(None)({}) and common.selector({})({"x": 1})
-    with pytest.raises(ValueError):
-        common.selector({"unknown": 1})
 
 
 def test_record_id_column_and_hash():
@@ -126,18 +103,16 @@ def test_duplicates_fail_or_skip():
 
 
 def test_map_rows_counts_and_output(tmp_path):
-    rows = [{"id": "1", "name": "A", "city": "LAS VEGAS", "state": "NV"},
-            {"id": "1", "name": "A", "city": "LAS VEGAS", "state": "NV"},
-            {"id": "", "name": "B", "city": "LAS VEGAS", "state": "NV"},
-            {"id": "3", "name": "C", "city": "RENO", "state": "NV"}]
-    spec = {**SPEC, "duplicates": "skip", "select": {"address": ["city", "state"], "city": "las vegas", "state": "nv"}}
+    rows = [{"id": "1", "name": "A", "city": "SAMPLETOWN", "state": "NV"},
+            {"id": "1", "name": "A", "city": "SAMPLETOWN", "state": "NV"},
+            {"id": "", "name": "B", "city": "SAMPLETOWN", "state": "NV"},
+            {"id": "3", "name": "C", "city": "EXAMPLEVILLE", "state": "AZ"}]
+    spec = {**SPEC, "duplicates": "skip"}
     out = tmp_path / "nested" / "out.jsonl"
     counts = common.map_rows(rows, spec, out)
-    assert (counts.read, counts.selected, counts.written, counts.no_id, counts.duplicates) == (4, 3, 1, 1, 1)
-    assert str(counts) == "read 4, selected 3, wrote 1, no RECORD_ID 1, duplicate RECORD_ID skipped 1"
-    assert [r["RECORD_ID"] for r in read_jsonl(out)] == ["1"]
-    every = common.map_rows(rows[3:], spec, out, select_all=True)
-    assert every.written == 1 and json.loads(out.read_text(encoding="utf-8"))["RECORD_ID"] == "3"
+    assert (counts.read, counts.written, counts.no_id, counts.duplicates) == (4, 2, 1, 1)
+    assert str(counts) == "read 4, wrote 2, no RECORD_ID 1, duplicate RECORD_ID skipped 1"
+    assert [r["RECORD_ID"] for r in read_jsonl(out)] == ["1", "3"]  # every row with an id, wherever it is
 
 
 def test_read_csv_plain_and_zipped(tmp_path):

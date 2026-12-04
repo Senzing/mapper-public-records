@@ -18,7 +18,7 @@ def names(rec):
 
 def test_ppp_loans(map_fixture):
     (out,) = map_fixture("PPP_LOANS", DATA / "ppp_loans.csv")
-    assert set(out) == {"1000000001", "1000000002", "1000000005"}  # Las Vegas, NV only
+    assert set(out) == {"1000000001", "1000000002", "1000000003", "1000000004", "1000000005"}  # every loan
     org = out["1000000001"]
     assert org["FEATURES"][0] == {"RECORD_TYPE": "ORGANIZATION"}
     assert names(org) == [{"NAME_TYPE": "PRIMARY", "NAME_ORG": "EXAMPLE WIDGETS LLC"}]
@@ -32,7 +32,7 @@ def test_ppp_loans(map_fixture):
 
 def test_us_labor_violations(map_fixture):
     (out,) = map_fixture("US-LABOR-VIOLATIONS", DATA / "us_labor_violations.csv")
-    assert set(out) == {"9001", "9002", "9003"}
+    assert set(out) == {"9001", "9002", "9003", "9004"}
     assert names(out["9001"]) == [{"NAME_TYPE": "PRIMARY", "NAME_ORG": "EXAMPLE HOLDINGS LLC"},
                                   {"NAME_TYPE": "DBA", "NAME_ORG": "EXAMPLE DINER"}]
     assert names(out["9002"]) == [{"NAME_TYPE": "PRIMARY", "NAME_ORG": "Sample Co"}]  # trade == legal: once
@@ -46,8 +46,8 @@ def test_us_labor_violations(map_fixture):
 
 def test_irs_eo(map_fixture):
     (out,) = map_fixture("IRS-EO", DATA / "irs_eo.csv")
-    (rec,) = out.values()
-    assert rec["RECORD_ID"] == "000000001"
+    assert set(out) == {"000000001", "000000002"}
+    rec = out["000000001"]
     assert features(rec, "TAX_ID_NUMBER") == [{"TAX_ID_TYPE": "EIN", "TAX_ID_COUNTRY": "US",
                                                "TAX_ID_NUMBER": "000000001"}]
     assert rec["IN_CARE_OF"] == "EXAMPLE CONTACT"
@@ -77,13 +77,12 @@ def write_ccb_workbook(path):
 def test_nv_cannabis(map_fixture, tmp_path):
     write_ccb_workbook(tmp_path / "ccb.xlsx")
     (out,) = map_fixture("NV-CANNABIS", tmp_path / "ccb.xlsx")
-    assert list(out) == ["RC001"]  # County = CLARK
+    assert list(out) == ["RC001", "RC002"]  # every licence; the blank row and the legend column are skipped
     rec = out["RC001"]
     assert features(rec, "OTHER_ID_NUMBER") == [{"OTHER_ID_TYPE": "LICENSE_NV", "OTHER_ID_COUNTRY": "US",
                                                  "OTHER_ID_NUMBER": "RC001"}]
     assert rec["LIST"] == "ACTIVE LICENSE LIST" and rec["CE_ID"] == "C001"
-    (every,) = map_fixture("NV-CANNABIS", tmp_path / "ccb.xlsx", select_all=True)
-    assert set(every) == {"RC001", "RC002"}
+    assert "Legend" not in rec and not any(k is None for k in rec)
 
 
 @pytest.mark.parametrize("zipped", [False, True])
@@ -92,7 +91,7 @@ def test_sam_exclusions(map_fixture, tmp_path, zipped):
     if zipped:  # SAM.gov ships the CSV inside a zip; it is read in place
         path = zip_file(path, tmp_path / "SAM_Exclusions.ZIP", "SAM_Exclusions.CSV")
     (out,) = map_fixture("SAM-EXCLUSIONS", path)
-    assert set(out) == {"S4MR000001", "S4MR000002", "S4MR000003", "S4MR000004"}
+    assert set(out) == {"S4MR000001", "S4MR000002", "S4MR000003", "S4MR000004", "S4MR000005"}
     person, firm = out["S4MR000001"], out["S4MR000002"]
     assert person["FEATURES"][0] == {"RECORD_TYPE": "PERSON"}
     assert names(person) == [{"NAME_TYPE": "PRIMARY", "NAME_FIRST": "PERSONA", "NAME_MIDDLE": "Q",
@@ -110,8 +109,8 @@ def test_sam_exclusions(map_fixture, tmp_path, zipped):
 
 def test_hhs_oig_leie(map_fixture):
     (out,) = map_fixture("HHS-OIG-LEIE", DATA / "hhs_oig_leie.csv")
-    assert len(out) == 2  # the repeated business row is skipped; Carson City is not selected
-    person = next(r for r in out.values() if r["FEATURES"][0] == {"RECORD_TYPE": "PERSON"})
+    assert len(out) == 3  # the repeated business row is skipped
+    person = next(r for r in out.values() if names(r)[0].get("NAME_FIRST") == "PERSONB")
     business = next(r for r in out.values() if r["FEATURES"][0] == {"RECORD_TYPE": "ORGANIZATION"})
     assert names(person) == [{"NAME_TYPE": "PRIMARY", "NAME_FIRST": "PERSONB", "NAME_MIDDLE": "R",
                               "NAME_LAST": "EXAMPLE"}]
@@ -127,13 +126,13 @@ def test_hhs_oig_leie(map_fixture):
 
 def test_fincen_msb(map_fixture):
     (out,) = map_fixture("FINCEN-MSB", DATA / "fincen_msb.tsv")
-    assert len(out) == 2  # the repeated registrant is skipped; the foreign one is not in Las Vegas
+    assert len(out) == 3  # the repeated registrant is skipped; the legend is not a registrant
     money = next(r for r in out.values() if r.get("BRANCHES") == "2")
     assert names(money) == [{"NAME_TYPE": "PRIMARY", "NAME_ORG": "EXAMPLE MONEY LLC"},
                             {"NAME_TYPE": "DBA", "NAME_ORG": "EXAMPLE CHECK CASHING"}]
     assert features(money, "ADDR_POSTAL_CODE")[0]["ADDR_POSTAL_CODE"] == "89101"  # Excel guard removed
     assert money["MSB_ACTIVITY_NAMES"] == "Check casher; Money transmitter; 999"  # unknown code kept as is
-    exchange = next(r for r in out.values() if r is not money)
+    exchange = next(r for r in out.values() if r.get("BRANCHES") == "0" and r.get("RECEIVED_DATE") == "01/05/2025")
     assert names(exchange) == [{"NAME_TYPE": "PRIMARY", "NAME_ORG": "SAMPLE EXCHANGE INC"}]  # DBA == legal
 
 
@@ -145,10 +144,10 @@ def test_fincen_msb_rows_hook_drops_the_legend():
 
 def test_fda_wdd_3pl(map_fixture):
     (out,) = map_fixture("FDA-WDD-3PL", DATA / "fda_wdd_3pl.txt")
-    assert len(out) == 3  # one record per facility licence; the repeated licence is skipped
+    assert len(out) == 4  # one record per facility licence; the repeated licence is skipped
     licences = sorted(f["OTHER_ID_TYPE"] + ":" + f["OTHER_ID_NUMBER"]
                       for r in out.values() for f in features(r, "OTHER_ID_NUMBER"))
-    assert licences == ["LICENSE_CA:CA0001", "LICENSE_NV:WD0001"]  # a licence with no state is not an id
+    assert licences == ["LICENSE_AZ:AZ-1", "LICENSE_CA:CA0001", "LICENSE_NV:WD0001"]  # no state: not an id
     nv = next(r for r in out.values() if features(r, "OTHER_ID_NUMBER")
               and features(r, "OTHER_ID_NUMBER")[0]["OTHER_ID_NUMBER"] == "WD0001")
     assert names(nv) == [{"NAME_TYPE": "PRIMARY", "NAME_ORG": "EXAMPLE DISTRIBUTION LLC"}]  # DBA == name

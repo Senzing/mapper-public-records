@@ -23,6 +23,7 @@ is removed from dates.
 
 None: WHISARD carries no employer identifier.
 
-## Row selection
+## Rows
 
-Case address in Las Vegas, NV. `--all-rows` maps every case in the file.
+Every case in the pinned file is mapped. The pin is the mirror's Nevada cases (`st_cd=NV` in the
+URL).

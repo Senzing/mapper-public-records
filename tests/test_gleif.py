@@ -18,14 +18,14 @@ DATA = FIXTURES / "gleif"
 SPEC = spec("GLEIF")
 OUTPUT = source("GLEIF")["output"]
 
-SHARP = "2138003BEQLV9S2ALO67"  # Moscow, EGRUL (RA000499) OGRN
-HSBC_JINTRUST = "21380029WFT97C1ZX319"  # London HQ, SAMR (RA000092) USCC
-NV_LLC = "2138002DF1U5M1MQMF15"  # Las Vegas, Nevada SOS (RA000627)
-CIK_FUND = "5493000GR5SLWM4MFT23"  # Las Vegas, EDGAR (RA000665) 10-digit CIK
-SERIES_FUND = "2549002CKDQQEART4443"  # Las Vegas HQ, EDGAR series id S000090077 (not a CIK)
-BLUEBAY = "0XNERYKNM1SJ16DXK809"  # London fund manager
-BLUEBAY_FUND = "213800CRNQCSS4LK9682"  # London HQ fund managed by BLUEBAY
-ANNULLED = "21380045ZWV47T9O3741"  # London, registration ANNULLED
+SHARP = "2138003BEQLV9S2ALO67"  # EGRUL (RA000499) OGRN
+HSBC_JINTRUST = "21380029WFT97C1ZX319"  # SAMR (RA000092) USCC
+NV_LLC = "2138002DF1U5M1MQMF15"  # Nevada SOS (RA000627)
+CIK_FUND = "5493000GR5SLWM4MFT23"  # EDGAR (RA000665) 10-digit CIK
+SERIES_FUND = "2549002CKDQQEART4443"  # EDGAR series id S000090077 (not a CIK)
+BLUEBAY = "0XNERYKNM1SJ16DXK809"  # fund manager
+BLUEBAY_FUND = "213800CRNQCSS4LK9682"  # fund managed by BLUEBAY
+ANNULLED = "21380045ZWV47T9O3741"  # registration ANNULLED
 
 
 def lei2_rows():
@@ -39,11 +39,16 @@ def golden_copy(tmp_path):
 
 
 @pytest.fixture(scope="module")
-def out(tmp_path_factory):
+def built(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("gleif")
-    written = gleif.build(SPEC, golden_copy(tmp), tmp / "out", OUTPUT)
-    return {path.name: by_id(path) for path, _ in written} | {
-        city: by_id(tmp / "out" / OUTPUT.format(name=city)) for city in SPEC["cities"]}
+    return gleif.build(SPEC, golden_copy(tmp), tmp / "out", OUTPUT)
+
+
+@pytest.fixture(scope="module")
+def out(built):
+    """{RECORD_ID: record} of the one output file."""
+    ((path, _),) = built
+    return by_id(path)
 
 
 def test_senzing_config_registers_what_the_output_uses():
@@ -53,30 +58,27 @@ def test_senzing_config_registers_what_the_output_uses():
         assert name in text
 
 
-def test_city_selection(out):
-    assert set(out["moscow"]) == {SHARP}
-    assert set(out["lasvegas"]) == {NV_LLC, CIK_FUND, SERIES_FUND}
-    assert set(out["london"]) == {HSBC_JINTRUST, BLUEBAY, BLUEBAY_FUND}
-
-
-def test_annulled_registration_skipped(out):
-    assert not any(ANNULLED in out[city] for city in SPEC["cities"])
+def test_one_file_with_every_mapped_record(built, out):
+    ((path, count),) = built
+    assert path.name == OUTPUT
+    assert set(out) == set(lei2_rows()) - {ANNULLED}  # every LEI, wherever it is, but the ANNULLED one
+    assert count == len(out) == len(lei2_rows()) - 1
+    assert len(path.read_text(encoding="utf-8").splitlines()) == count  # each LEI written once
 
 
 def test_record_shape(out):
-    for city in SPEC["cities"]:
-        for rec in out[city].values():
-            assert rec["DATA_SOURCE"] == "GLEIF"
-            assert rec["FEATURES"][0] == {"RECORD_TYPE": "ORGANIZATION"}
-            assert features(rec, "LEI_NUMBER") == [{"LEI_NUMBER": rec["RECORD_ID"]}]
-            assert features(rec, "REF_LEI_ID") == [{"REF_LEI_ID": rec["RECORD_ID"]}]
-            for feat in rec["FEATURES"]:
-                assert feat and all(isinstance(v, str) and v for v in feat.values())
-            assert all(isinstance(v, str) for k, v in rec.items() if k != "FEATURES")
+    for rec in out.values():
+        assert rec["DATA_SOURCE"] == "GLEIF"
+        assert rec["FEATURES"][0] == {"RECORD_TYPE": "ORGANIZATION"}
+        assert features(rec, "LEI_NUMBER") == [{"LEI_NUMBER": rec["RECORD_ID"]}]
+        assert features(rec, "REF_LEI_ID") == [{"REF_LEI_ID": rec["RECORD_ID"]}]
+        for feat in rec["FEATURES"]:
+            assert feat and all(isinstance(v, str) and v for v in feat.values())
+        assert all(isinstance(v, str) for k, v in rec.items() if k != "FEATURES")
 
 
 def test_ogrn_subtype(out):
-    rec = out["moscow"][SHARP]
+    rec = out[SHARP]
     assert features(rec, "NATIONAL_ID_NUMBER") == [{
         "NATIONAL_ID_NUMBER": "1077746147544", "NATIONAL_ID_TYPE": "REGISTRATION_NUMBER",
         "NATIONAL_ID_SUBTYPE": "OGRN", "NATIONAL_ID_COUNTRY": "RU"}]
@@ -86,13 +88,13 @@ def test_ogrn_subtype(out):
 
 
 def test_uscc_subtype(out):
-    assert features(out["london"][HSBC_JINTRUST], "NATIONAL_ID_NUMBER") == [{
+    assert features(out[HSBC_JINTRUST], "NATIONAL_ID_NUMBER") == [{
         "NATIONAL_ID_NUMBER": "91310000717860374G", "NATIONAL_ID_TYPE": "REGISTRATION_NUMBER",
         "NATIONAL_ID_SUBTYPE": "USCC", "NATIONAL_ID_COUNTRY": "CN"}]
 
 
 def test_us_state_register(out):
-    rec = out["lasvegas"][NV_LLC]
+    rec = out[NV_LLC]
     assert features(rec, "NATIONAL_ID_NUMBER") == [{
         "NATIONAL_ID_NUMBER": "NV20243199800", "NATIONAL_ID_TYPE": "REGISTRATION_NUMBER", "NATIONAL_ID_COUNTRY": "US"}]
     assert rec["DIRECT_PARENT_EXCEPTION"] == "NATURAL_PERSONS"
@@ -102,38 +104,28 @@ def test_us_state_register(out):
 
 
 def test_edgar_cik_and_series(out):
-    assert features(out["lasvegas"][CIK_FUND], "OTHER_ID_NUMBER") == [{
+    assert features(out[CIK_FUND], "OTHER_ID_NUMBER") == [{
         "OTHER_ID_TYPE": "CIK", "OTHER_ID_COUNTRY": "US", "OTHER_ID_NUMBER": "0001160363"}]
-    series = out["lasvegas"][SERIES_FUND]
+    series = out[SERIES_FUND]
     assert features(series, "OTHER_ID_NUMBER") + features(series, "NATIONAL_ID_NUMBER") == []
     assert series["REGISTRATION_AUTHORITY_ENTITY_ID"] == "S000090077"
 
 
 def test_relationships(out):
-    fund = out["london"][BLUEBAY_FUND]
+    fund = out[BLUEBAY_FUND]
     assert features(fund, "REL_POINTER_KEY") == [{
         "REL_POINTER_DOMAIN": "GLEIF", "REL_POINTER_KEY": BLUEBAY, "REL_POINTER_ROLE": "FUND_MANAGED_BY"}]
     assert fund["FUND_MANAGER_LEI"] == BLUEBAY
     assert fund["SUBFUND_OF_LEI"] == "213800DOQJAHSWZFIC21"  # parent not in the output: payload only
-    assert features(out["london"][BLUEBAY], "REL_ANCHOR_KEY") == [{"REL_ANCHOR_DOMAIN": "GLEIF",
-                                                                   "REL_ANCHOR_KEY": BLUEBAY}]
-    sharp = out["moscow"][SHARP]
+    assert features(out[BLUEBAY], "REL_ANCHOR_KEY") == [{"REL_ANCHOR_DOMAIN": "GLEIF", "REL_ANCHOR_KEY": BLUEBAY}]
+    sharp = out[SHARP]
     assert features(sharp, "REL_POINTER_KEY") + features(sharp, "REL_ANCHOR_KEY") == []
     assert sharp["DIRECT_PARENT_LEI"] == "353800YEPK9PD7QO3449"
 
 
-def test_las_vegas_needs_nevada():
-    mapper = gleif.GleifMapper(SPEC)
-    row = dict(lei2_rows()[NV_LLC])
-    assert mapper.select(mapper.addresses(row)) == ["lasvegas"]
-    for prefix in ("Entity.LegalAddress", "Entity.HeadquartersAddress"):
-        row[f"{prefix}.Region"] = "US-NM"  # Las Vegas, New Mexico
-    assert not mapper.select(mapper.addresses(row))
-
-
 def test_identical_legal_and_headquarters_once_as_business():
     addresses = gleif.GleifMapper(SPEC).addresses(lei2_rows()[SHARP])
-    assert [t for t, _, _ in addresses] == ["BUSINESS"]
+    assert [t for t, _ in addresses] == ["BUSINESS"]
 
 
 def test_registration_authorities_exist_in_gleif_list(tmp_path):
@@ -143,15 +135,6 @@ def test_registration_authorities_exist_in_gleif_list(tmp_path):
         gleif.check_authorities(bogus, DATA / "registration-authorities.json")
     with pytest.raises(gleif.UnknownAuthority):  # the build checks before mapping anything
         gleif.build(bogus, golden_copy(tmp_path), tmp_path / "out", OUTPUT)
-
-
-def test_all_rows_writes_every_mapped_record(tmp_path):
-    written = gleif.build(SPEC, golden_copy(tmp_path), tmp_path / "out", OUTPUT, select_all=True)
-    assert len(written) == 1
-    path, count = written[0]
-    assert path.name == OUTPUT.format(name=SPEC["all_rows_name"])
-    assert set(by_id(path)) == set(lei2_rows()) - {ANNULLED}
-    assert count == len(lei2_rows()) - 1
 
 
 def test_null_registration_id_and_placeholder_authority():
@@ -171,7 +154,7 @@ def test_long_address_overflows_into_line_six():
     lines = SPEC["columns"]["address_lines"]
     for n, part in enumerate(lines, 1):
         row[f"Entity.LegalAddress.{part}"] = f"PART {n}"
-    legal = next(a for t, a, _ in mapper.addresses(row) if t == "LEGAL")
+    legal = next(a for t, a in mapper.addresses(row) if t == "LEGAL")
     assert legal["ADDR_LINE6"] == " ".join(f"PART {n}" for n in range(6, len(lines) + 1))
     assert "ADDR_LINE7" not in legal
 
@@ -179,7 +162,7 @@ def test_long_address_overflows_into_line_six():
 def test_unmapped_and_empty_addresses_are_skipped():
     mapper = gleif.GleifMapper(SPEC)
     row = {"Entity.OtherAddresses.OtherAddress.1.type": "UNLISTED_TYPE",
-           "Entity.OtherAddresses.OtherAddress.1.City": "LAS VEGAS",
+           "Entity.OtherAddresses.OtherAddress.1.City": "SAMPLETOWN",
            "Entity.LegalAddress.City": ""}
     assert not mapper.addresses(row)
 
@@ -226,20 +209,16 @@ def test_record_edge_cases():
     row = dict(lei2_rows()[SHARP])
     row["Entity.LegalName"] = ""  # no legal name: other names only
     row["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"] = "123"  # matches no OGRN/OGRNIP pattern
-    rec, cities = mapper.record(row)
-    assert cities == ["moscow"]
+    rec = mapper.record(row)
     assert features(rec, "NAME_ORG")[0]["NAME_TYPE"] == "AKA"
     assert features(rec, "NATIONAL_ID_NUMBER") == [{"NATIONAL_ID_NUMBER": "123", "NATIONAL_ID_TYPE":
                                                     "REGISTRATION_NUMBER", "NATIONAL_ID_COUNTRY": "RU"}]
     row["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"] = ""
     row["Entity.LegalJurisdiction"] = ""
-    rec = mapper.record(row)[0]
+    rec = mapper.record(row)
     assert features(rec, "NATIONAL_ID_NUMBER") + features(rec, "REGISTRATION_COUNTRY") == []
-    for prefix in ("Entity.LegalAddress", "Entity.HeadquartersAddress"):
-        row[f"{prefix}.City"] = "SAMPLETOWN"
-    for key in [k for k in row if k.startswith(("Entity.OtherAddresses", "Entity.Transliterated"))]:
-        row[key] = ""
-    assert mapper.record(row) == (None, [])  # in no city
+    row["Registration.RegistrationStatus"] = "DUPLICATE"
+    assert mapper.record(row) is None and mapper.mapped_lei(row) == ""
 
 
 def test_a_repeated_legal_address_form_is_kept_once():
@@ -249,12 +228,14 @@ def test_a_repeated_legal_address_form_is_kept_once():
     for key in [k for k in row if k.startswith("Entity.LegalAddress.")]:
         row[alt + key.removeprefix("Entity.LegalAddress")] = row[key]
     row[f"{alt}.type"] = "AUTO_ASCII_TRANSLITERATED_LEGAL_ADDRESS"
-    assert [t for t, _, _ in mapper.addresses(row)] == ["LEGAL"]
+    assert [t for t, _ in mapper.addresses(row)] == ["LEGAL"]
 
 
 def test_link_role_without_payload_key():
     mapper = gleif.GleifMapper({**SPEC, "relationship_payload": {}})
-    records = {"A": {"FEATURES": []}, "B": {"FEATURES": []}}
-    mapper.link(records, {"A": [("DIRECT_PARENT", "B")]}, {})
-    assert records["A"] == {"FEATURES": [{"REL_POINTER_DOMAIN": "GLEIF", "REL_POINTER_KEY": "B",
-                                          "REL_POINTER_ROLE": "DIRECT_PARENT"}]}
+    level2 = gleif.Level2({"A", "B"}, {"A": [("DIRECT_PARENT", "B")]}, {})
+    assert level2.targets == {"B"}
+    rec = {"RECORD_ID": "A", "FEATURES": []}
+    mapper.link(rec, level2)
+    assert rec == {"RECORD_ID": "A", "FEATURES": [{"REL_POINTER_DOMAIN": "GLEIF", "REL_POINTER_KEY": "B",
+                                                   "REL_POINTER_ROLE": "DIRECT_PARENT"}]}

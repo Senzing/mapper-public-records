@@ -7,10 +7,6 @@ record_id:
 duplicates: skip
 encoding: utf-8-sig
 null_values: ["", "0"]
-select:
-  address: [ADDRESS, CITY, STATE, ZIP]
-  city: las vegas
-  state: nv
 features:
   - constants: {NAME_TYPE: PRIMARY}
     columns: {NAME_ORG: BUSNAME}

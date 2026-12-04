@@ -45,8 +45,8 @@ def zip_file(src, dest, member=None):
 def map_fixture(tmp_path):
     """Map a source's fixture file(s) with its real mapper; return {RECORD_ID: record} of each output."""
 
-    def run(key, *files, select_all=False):
-        written = cli.map_source(source(key), dict(zip(source(key)["files"], files)), tmp_path, select_all)
+    def run(key, *files):
+        written = cli.map_source(source(key), dict(zip(source(key)["files"], files)), tmp_path)
         return [by_id(path) for path, _ in written]
 
     return run

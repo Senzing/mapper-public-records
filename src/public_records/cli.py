@@ -2,13 +2,13 @@
 
   mapper-public-records list
   mapper-public-records build [SOURCE ...] --dl DIR --out DIR [--no-fetch] [--accept-new] [--latest]
-                              [--all-rows] [--engine-config CONFIG.json] [--analyzer PATH]
-  mapper-public-records map SOURCE OUT_DIR FILE [FILE ...] [--all-rows]
+                              [--engine-config CONFIG.json] [--analyzer PATH]
+  mapper-public-records map SOURCE OUT_DIR FILE [FILE ...]
   mapper-public-records check-ids FILE [FILE ...]
   mapper-public-records check-shape --engine-config CONFIG.json FILE [FILE ...]
 
 `build` downloads each source's pinned files into DL/<SOURCE>/ (reusing a file already there when its
-sha256 matches the pin), maps them into OUT/, then gates every output: identifier conformance against the
+sha256 matches the pin), maps every record into OUT/, then gates every output: identifier conformance against the
 vendored crosswalk always; the FEATURES shape check when --engine-config is given; the Senzing JSON
 analyzer command when --analyzer is given. It stops at the first failure. DL and OUT default to the
 PUBLIC_RECORDS_DL / PUBLIC_RECORDS_OUT environment variables.
@@ -62,11 +62,11 @@ def spec_path(src):
     return Path(str(resources.files(f"{PACKAGE}.sources.{src['mapper']}").joinpath(src["spec"])))
 
 
-def map_source(src, files, out_dir, select_all=False):
+def map_source(src, files, out_dir):
     """Map one source's local `files` ({kind: path}); return [(output path, records written)]."""
     module, spec = mapper_module(src), common.load_yaml(spec_path(src))
     if hasattr(module, "build"):
-        written = module.build(spec, files, out_dir, src["output"], select_all)
+        written = module.build(spec, files, out_dir, src["output"])
         for config in spec.get("senzing_config", []):
             path = (spec_path(src).parent / config).resolve()
             print(f"Senzing config: apply {path} (sz_configtool -f) before loading", file=sys.stderr)
@@ -74,7 +74,7 @@ def map_source(src, files, out_dir, select_all=False):
     (path,) = files.values()
     reader = getattr(module, "rows", common.read_csv)
     out = out_dir / src["output"]
-    counts = common.map_rows(reader(path, spec), spec, out, select_all)
+    counts = common.map_rows(reader(path, spec), spec, out)
     print(f"{spec['data_source']}: {counts}", file=sys.stderr)
     return [(out, counts.written)]
 
@@ -122,7 +122,7 @@ def build(args):
                                 accept_new=args.accept_new or (args.latest and "latest_api" in src),
                                 retries=settings["retries"])
         local = fetcher.obtain(key, files)
-        for out, count in map_source(src, local, Path(args.out), args.all_rows):
+        for out, count in map_source(src, local, Path(args.out)):
             gates.run(out)
             results.append((out, count))
     print("\nALL GATES PASSED")
@@ -138,7 +138,7 @@ def map_cmd(args):
     if len(args.files) != len(kinds):
         raise SystemExit(f"{key} takes {len(kinds)} file(s), in this order: {', '.join(kinds)}")
     files = dict(zip(kinds, (Path(f) for f in args.files)))
-    for out, count in map_source(sources[key], files, Path(args.out_dir), args.all_rows):
+    for out, count in map_source(sources[key], files, Path(args.out_dir)):
         print(f"{count:>9,}  {out}")
     return 0
 
@@ -180,7 +180,6 @@ def parser():
                    help="accept a file whose sha256 differs from its pin (prints the new hash to pin)")
     b.add_argument("--latest", action="store_true",
                    help="for sources with a latest_api (GLEIF): take the newest publish (implies --accept-new)")
-    b.add_argument("--all-rows", action="store_true", help="skip each source's row selection")
     b.add_argument("--engine-config", help="exported Senzing engine config JSON for the shape check")
     b.add_argument("--analyzer", help="Senzing JSON analyzer command, e.g. 'sz_json_analyzer --config-json CFG.json' "
                    "or 'python3 sz_json_analyzer.py'; run with -o <output>.analyzer.md and the output on stdin")
@@ -190,7 +189,6 @@ def parser():
     m.add_argument("source")
     m.add_argument("out_dir")
     m.add_argument("files", nargs="+", help="the source's files, in sources.yaml `files` order")
-    m.add_argument("--all-rows", action="store_true", help="skip the row selection")
     m.set_defaults(func=map_cmd)
 
     c = sub.add_parser("check-ids", help="identifier conformance against the vendored crosswalk")

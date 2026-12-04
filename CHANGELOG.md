@@ -11,6 +11,10 @@ This project adheres to [Semantic Versioning].
 
 - IRS exempt organizations, HHS OIG exclusions and FDA wholesale distributors are pinned to the current
   publisher files (IRS 2026-11-09, HHS OIG 2026-11-10, FDA 2026-12-04).
+- Every source maps every record in its file. The Las Vegas (and, for GLEIF, London and Moscow) row
+  selection is gone, with the `--all-rows` option and the `select` blocks in the source YAML.
+- GLEIF writes one output file, `gleif.jsonl`, and streams the Golden Copy without holding the records
+  in memory.
 
 ## [0.1.0] - 2026-12-04
 

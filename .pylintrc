@@ -1,0 +1,9 @@
+[MAIN]
+max-line-length=120
+
+[MESSAGES CONTROL]
+# Tests: pytest fixtures are passed by parameter name, and test names say what they check.
+disable=
+    missing-function-docstring,
+    redefined-outer-name,
+    too-few-public-methods,

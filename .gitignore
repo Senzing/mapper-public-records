@@ -1,0 +1,25 @@
+.DS_Store
+
+# Visual Studio code
+.vscode/*
+!.vscode/cspell.json
+*.code-workspace
+.history
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# Downloads and outputs belong outside the repository (--dl / --out)
+*.jsonl
+*.analyzer.md

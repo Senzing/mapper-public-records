@@ -1,0 +1,53 @@
+[project]
+name = "mapper-public-records"
+version = "0.1.0"
+description = "Senzing mappers for US public-record sources and the GLEIF Golden Copy"
+authors = [{ name = "senzing", email = "support@senzing.com" }]
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+]
+dependencies = ["openpyxl>=3.1.5", "pyyaml>=6.0.2"]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+bugtracker = "https://github.com/Senzing/mapper-public-records/issues"
+changelog = "https://github.com/Senzing/mapper-public-records/blob/main/CHANGELOG.md"
+source = "https://github.com/Senzing/mapper-public-records"
+
+[project.scripts]
+mapper-public-records = "public_records.cli:main"
+
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+test = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.18.0"]
+lint = ["pylint==4.1.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml", "*.gtc", "*.json", "*.md"]
+
+[tool.black]
+line-length = 120
+
+[tool.isort]
+profile = "black"
+src_paths = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["public_records"]
+
+[tool.coverage.report]
+show_missing = true

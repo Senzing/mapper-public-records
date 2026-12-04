@@ -1,0 +1,13 @@
+# NATIONAL_ID_SUBTYPE: the sub-registry under a broad NATIONAL_ID_TYPE (OGRN / OGRNIP / USCC under
+# REGISTRATION_NUMBER), used by the GLEIF records. Three steps: store the element on the feature, score it
+# in the comparison call, map the attribute. A blank subtype on one side still matches a populated one.
+#
+# Apply with `sz_configtool -f <this file>` when the configuration lacks NATIONAL_ID_SUBTYPE: the Senzing
+# SDK 4.4 default configuration lacks it; 4.5 and later have it. On a configuration that already has it
+# (a 4.5+ default, or one the OFAC or OpenSanctions mapper's config file updated) the file changes nothing:
+# sz_configtool reports the element as existing and saves nothing (verified with sz_configtool 4.4.0).
+addElementToFeature       {"feature": "NATIONAL_ID", "element": "ID_SUBTYPE", "derived": "No", "display": 1}
+addComparisonCallElement  {"feature": "NATIONAL_ID", "element": "ID_SUBTYPE"}
+addAttribute              {"attribute": "NATIONAL_ID_SUBTYPE", "class": "IDENTIFIER", "feature": "NATIONAL_ID", "element": "ID_SUBTYPE", "required": "No"}
+
+save

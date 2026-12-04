@@ -1,0 +1,1402 @@
+{
+  "$schema": "senzing-identifier-crosswalk/v1",
+  "version": "0.4.0",
+  "updated": "2026-11-03",
+  "canonical": {
+    "SSN": {
+      "feature": "SSN",
+      "attributes": {
+        "SSN_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "country": "US"
+      },
+      "synonyms": [
+        "SOCIAL_SECURITY_NUMBER",
+        "SSN_NUMBER",
+        "SSN_NO"
+      ],
+      "notes": "US Social Security Number. Partial allowed per spec.",
+      "sources": []
+    },
+    "PASSPORT": {
+      "feature": "PASSPORT",
+      "attributes": {
+        "PASSPORT_NUMBER": "<VALUE>",
+        "PASSPORT_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "PASSPORT_NO",
+        "PPT",
+        "PPN"
+      ],
+      "notes": "Include issuing country code.",
+      "sources": []
+    },
+    "DRLIC": {
+      "feature": "DRLIC",
+      "attributes": {
+        "DRIVERS_LICENSE_NUMBER": "<VALUE>",
+        "DRIVERS_LICENSE_STATE": "<STATE_OR_CC>"
+      },
+      "issuer": {
+        "state_or_country": "<STATE_OR_CC>"
+      },
+      "synonyms": [
+        "DRIVERS_LICENSE",
+        "DRIVER_LICENSE",
+        "DL_NUM",
+        "DL_NUMBER"
+      ],
+      "notes": "Provide state/province or country issuer.",
+      "sources": []
+    },
+    "EIN": {
+      "feature": "TAX_ID",
+      "attributes": {
+        "TAX_ID_TYPE": "EIN",
+        "TAX_ID_NUMBER": "<VALUE>",
+        "TAX_ID_COUNTRY": "US"
+      },
+      "issuer": {
+        "country": "US"
+      },
+      "synonyms": [
+        "FEIN"
+      ],
+      "notes": "US Employer Identification Number (organizations).",
+      "sources": []
+    },
+    "TIN": {
+      "feature": "TAX_ID",
+      "attributes": {
+        "TAX_ID_NUMBER": "<VALUE>",
+        "TAX_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "TAX_ID",
+        "TAX_NUMBER",
+        "TAXNUMBER",
+        "TIN"
+      ],
+      "notes": "Generic tax identifier whose scheme is unknown: leave TAX_ID_TYPE BLANK (generic-blank rule) and give the country. Use a specific entry (EIN, INN, VAT, NIT) when the scheme is known.",
+      "sources": []
+    },
+    "VAT": {
+      "feature": "TAX_ID",
+      "attributes": {
+        "TAX_ID_TYPE": "VAT",
+        "TAX_ID_NUMBER": "<VALUE>",
+        "TAX_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "VAT_NO",
+        "VAT_NUMBER"
+      ],
+      "notes": "Value Added Tax identifier; country-specific.",
+      "sources": []
+    },
+    "LEI": {
+      "feature": "LEI_NUMBER",
+      "attributes": {
+        "LEI_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "GLEIF"
+      },
+      "synonyms": [
+        "LEI_NUMBER"
+      ],
+      "notes": "Global Legal Entity Identifier. GLEIF's own records also carry REF_LEI_ID.",
+      "sources": []
+    },
+    "DUNS": {
+      "feature": "DUNS_NUMBER",
+      "attributes": {
+        "DUNS_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "Dun & Bradstreet"
+      },
+      "synonyms": [
+        "DUNS_NUMBER"
+      ],
+      "notes": "D-U-N-S number for organizations.",
+      "sources": []
+    },
+    "NPI": {
+      "feature": "NPI_NUMBER",
+      "attributes": {
+        "NPI_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "CMS"
+      },
+      "synonyms": [
+        "NPI_NUMBER"
+      ],
+      "notes": "US National Provider Identifier (healthcare). The NPPES registry's own records also carry REF_NPI_ID.",
+      "sources": []
+    },
+    "INN": {
+      "feature": "TAX_ID",
+      "attributes": {
+        "TAX_ID_TYPE": "INN",
+        "TAX_ID_NUMBER": "<VALUE>",
+        "TAX_ID_COUNTRY": "RU"
+      },
+      "issuer": {
+        "country": "RU"
+      },
+      "synonyms": [
+        "ИНН",
+        "innCode",
+        "INN",
+        "Tax ID No. (RU)"
+      ],
+      "notes": "Russia taxpayer identification number.",
+      "sources": []
+    },
+    "NIT": {
+      "feature": "TAX_ID",
+      "attributes": {
+        "TAX_ID_TYPE": "NIT",
+        "TAX_ID_NUMBER": "<VALUE>",
+        "TAX_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "NIT_NUMBER"
+      ],
+      "notes": "Latin American tax identifier name used in multiple countries; confirm country.",
+      "sources": []
+    },
+    "CEDULA": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "CEDULA",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "CEDULA_NO",
+        "CEDULA_NUMBER"
+      ],
+      "notes": "National ID term in several countries; confirm country.",
+      "sources": []
+    },
+    "OTHER_ID": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "<TYPE>",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {},
+      "synonyms": [],
+      "notes": "Use sparingly; prefer adding specific features where possible.",
+      "sources": []
+    },
+    "REGISTRATION_NUMBER": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "REGISTRATION_NUMBER",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "COMPANY_NUMBER",
+        "CRN",
+        "REG_NUMBER",
+        "BUSINESS_REGISTRATION_NUMBER",
+        "REGISTRATIONNUMBER",
+        "Registration Number",
+        "Registration ID",
+        "Business Registration Number",
+        "Company Number",
+        "UK Company Number",
+        "Companies House number",
+        "registrationNumber"
+      ],
+      "notes": "Broad company-registration scheme. When the specific registry is known, add a NATIONAL_ID_SUBTYPE (see OGRN/OGRNIP); a source that only knows it is a registration number omits the subtype and still partial-matches. A GB Companies House number is REGISTRATION_NUMBER + GB.",
+      "sources": []
+    },
+    "OGRN": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "REGISTRATION_NUMBER",
+        "NATIONAL_ID_SUBTYPE": "OGRN",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "RU"
+      },
+      "issuer": {
+        "country": "RU"
+      },
+      "synonyms": [
+        "OGRNCODE"
+      ],
+      "notes": "Russian state registration number for legal entities. A sub-registry of REGISTRATION_NUMBER: TYPE=REGISTRATION_NUMBER + SUBTYPE=OGRN so a bare registration number partial-matches it (Senzing GDEV-4439). NATIONAL_ID_SUBTYPE needs the ID_SUBTYPE element; configs predating it drop the subtype and keep the broad TYPE.",
+      "sources": []
+    },
+    "OGRNIP": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "REGISTRATION_NUMBER",
+        "NATIONAL_ID_SUBTYPE": "OGRNIP",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "RU"
+      },
+      "issuer": {
+        "country": "RU"
+      },
+      "synonyms": [
+        "OGRNIPCODE"
+      ],
+      "notes": "Russian state registration number for individual entrepreneurs (sole proprietors). A sub-registry of REGISTRATION_NUMBER: TYPE=REGISTRATION_NUMBER + SUBTYPE=OGRNIP. Emit SUBTYPE=OGRNIP (not OGRN) for individual-entrepreneur numbers.",
+      "sources": []
+    },
+    "TCKN": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "TCKN",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "TR"
+      },
+      "issuer": {
+        "country": "TR"
+      },
+      "synonyms": [
+        "TURKISH IDENTIFICATION NUMBER",
+        "TC KIMLIK NO"
+      ],
+      "notes": "Turkish national identification number (T.C. Kimlik No). A named scheme -- do NOT blank it.",
+      "sources": []
+    },
+    "EID": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "EID",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "AE"
+      },
+      "issuer": {
+        "country": "AE"
+      },
+      "synonyms": [
+        "UAE IDENTIFICATION",
+        "EMIRATES ID"
+      ],
+      "notes": "United Arab Emirates national identity card (Emirates ID). A named scheme.",
+      "sources": []
+    },
+    "CCN": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "CCN",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "CITIZEN'S CARD NUMBER",
+        "CITIZENS CARD NUMBER"
+      ],
+      "notes": "Citizen's card number -- a named national scheme (the source states the type); keep it, do not blank.",
+      "sources": []
+    },
+    "OFAC_ID": {
+      "feature": "OFAC_ID",
+      "attributes": {
+        "OFAC_ID": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "US Treasury OFAC"
+      },
+      "synonyms": [
+        "OFAC uid",
+        "SDN uid",
+        "FixedRef",
+        "ofac_id"
+      ],
+      "notes": "OFAC SDN/consolidated-list unique id (uid). A source whose RECORD_ID is the uid (the OFAC list itself) should ALSO emit OFAC_ID so other sources citing the uid (OpenSanctions) bridge to it. Deliberately NO REF_OFAC_ID: the SDN list sometimes carries one real-world party as several uids, and a consolidating source (OpenSanctions) must be able to bring them together.",
+      "sources": [],
+      "config": "Not in the default config: register it (sz_configtool templateAdd {\"feature\": \"OFAC_ID\", \"template\": \"GLOBAL_ID\", \"behavior\": \"F1E\", \"comparison\": \"EXACT_COMP\"}) or the attribute is ignored at load."
+    },
+    "IMO": {
+      "feature": "IMO_NUMBER",
+      "attributes": {
+        "IMO_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "International Maritime Organization"
+      },
+      "synonyms": [
+        "imoNumber",
+        "IMO",
+        "Vessel Registration Identification",
+        "IMO_NUMBER"
+      ],
+      "notes": "Vessel or company IMO number. Emit WITH the 'IMO' prefix ('IMO1234567' or 'IMO 1234567' — the engine compares those as equal, verified on 4.4.3); a bare '1234567' does NOT match the prefixed form, so never strip the prefix.",
+      "sources": [],
+      "config": "Not in the default config: register the feature (e.g. sz_configtool templateAdd {\"feature\": \"IMO_NUMBER\", \"template\": \"GLOBAL_ID\", \"behavior\": \"F1E\"}) or the attribute is ignored at load."
+    },
+    "MMSI": {
+      "feature": "MMSI_NUMBER",
+      "attributes": {
+        "MMSI_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "ITU / flag state"
+      },
+      "synonyms": [
+        "mmsi",
+        "MMSI"
+      ],
+      "notes": "Maritime Mobile Service Identity (9 digits).",
+      "sources": [],
+      "config": "Not in the default config: register the feature (e.g. sz_configtool templateAdd {\"feature\": \"MMSI_NUMBER\", \"template\": \"GLOBAL_ID\", \"behavior\": \"F1E\"}) or the attribute is ignored at load."
+    },
+    "CALL_SIGN": {
+      "feature": "CALL_SIGN",
+      "attributes": {
+        "CALL_SIGN": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "ITU / flag state"
+      },
+      "synonyms": [
+        "callSign",
+        "VESSEL_CALL_SIGN",
+        "Vessel Call Sign",
+        "OTHER_CALL_SIGN"
+      ],
+      "notes": "Radio call sign of a vessel or aircraft.",
+      "sources": [],
+      "config": "Not in the default config: register the feature (e.g. sz_configtool templateAdd {\"feature\": \"CALL_SIGN\", \"template\": \"GLOBAL_ID\", \"behavior\": \"F1E\"}) or the attribute is ignored at load."
+    },
+    "ISIN": {
+      "feature": "ISIN_NUMBER",
+      "attributes": {
+        "ISIN_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "ANNA / national numbering agency"
+      },
+      "synonyms": [
+        "isin",
+        "isinCode",
+        "ISIN"
+      ],
+      "notes": "International Securities Identification Number (12 chars) identifying an issuer's security.",
+      "sources": [],
+      "config": "Not in the default config: register the feature (e.g. sz_configtool templateAdd {\"feature\": \"ISIN_NUMBER\", \"template\": \"GLOBAL_ID\", \"behavior\": \"F1E\"}) or the attribute is ignored at load."
+    },
+    "OPENSANCTIONS_ID": {
+      "feature": "OPENSANCTIONS_ID",
+      "attributes": {
+        "OPENSANCTIONS_ID": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "OpenSanctions"
+      },
+      "synonyms": [
+        "OPEN_SANCTIONS",
+        "OPEN-SANCTIONS",
+        "opensanctions id"
+      ],
+      "notes": "OpenSanctions entity id, the cited feature (F1E): sources citing an OpenSanctions id emit it, and OpenSanctions' own records carry it too, plus REF_OPENSANCTIONS_ID. One feature only (do not also emit it as OTHER_ID).",
+      "sources": [],
+      "config": "Not in the default config: register it (sz_configtool templateAdd {\"feature\": \"OPENSANCTIONS_ID\", \"template\": \"GLOBAL_ID\", \"behavior\": \"F1E\", \"comparison\": \"EXACT_COMP\"}) or the attribute is ignored at load."
+    },
+    "SWIFT_BIC": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "SWIFT_BIC",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "swiftBic",
+        "SWIFT/BIC",
+        "SWIFT",
+        "BIC"
+      ],
+      "notes": "SWIFT/BIC bank identifier code (8 or 11 chars).",
+      "sources": []
+    },
+    "BIK": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "BIK",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "RU"
+      },
+      "issuer": {
+        "country": "RU"
+      },
+      "synonyms": [
+        "bikCode",
+        "BIK"
+      ],
+      "notes": "Russian bank identification code (9 digits).",
+      "sources": []
+    },
+    "OKPO": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "OKPO",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "RU"
+      },
+      "issuer": {
+        "country": "RU"
+      },
+      "synonyms": [
+        "okpoCode",
+        "OKPO"
+      ],
+      "notes": "Russian all-Russian classifier of enterprises code.",
+      "sources": []
+    },
+    "PERMID": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "PERMID",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "permId",
+        "PERMID",
+        "PermID"
+      ],
+      "notes": "Refinitiv/LSEG Permanent Identifier of an organization.",
+      "sources": []
+    },
+    "FIGI": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "FIGI",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "figiCode",
+        "FIGI",
+        "OPEN_FIGI",
+        "Financial Instrument Global Identifier"
+      ],
+      "notes": "Financial Instrument Global Identifier (12 characters, BBG...) of a security. Unique to one instrument, but one security holds one per exchange or currency listing, so many per entity.",
+      "sources": []
+    },
+    "SAM_UEI": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "SAM_UEI",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "US"
+      },
+      "issuer": {
+        "country": "US"
+      },
+      "synonyms": [
+        "uniqueEntityId",
+        "UEI",
+        "SAM_UEI"
+      ],
+      "notes": "US SAM.gov Unique Entity ID (12 chars).",
+      "sources": []
+    },
+    "CAGE": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "CAGE",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "cageCode",
+        "SAM_CAGE",
+        "CAGE"
+      ],
+      "notes": "Commercial and Government Entity code (5 chars).",
+      "sources": []
+    },
+    "CIK": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "CIK",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "US"
+      },
+      "issuer": {
+        "country": "US"
+      },
+      "synonyms": [
+        "cikCode",
+        "CIK"
+      ],
+      "notes": "US SEC Central Index Key.",
+      "sources": []
+    },
+    "GIIN": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "GIIN",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "giiNumber",
+        "GIIN"
+      ],
+      "notes": "FATCA Global Intermediary Identification Number.",
+      "sources": []
+    },
+    "CAPIQ": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "CAPIQ",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "CAPIQ",
+        "capiqId"
+      ],
+      "notes": "S&P Capital IQ company id.",
+      "sources": []
+    },
+    "PITCHBOOK": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "PITCHBOOK",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "PITCHBOOK_ID"
+      ],
+      "notes": "PitchBook company id.",
+      "sources": []
+    },
+    "AIRCRAFT_TAIL": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "AIRCRAFT_TAIL",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "Aircraft Tail Number",
+        "AIRCRAFT_TAIL",
+        "PREV_AIRCRAFT_TAIL (former)"
+      ],
+      "notes": "Aircraft registration (tail) number. Not a NATIONAL_ID.",
+      "sources": []
+    },
+    "AIRCRAFT_MSN": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "AIRCRAFT_MSN",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "Aircraft Manufacturer's Serial Number (MSN)",
+        "serialNumber (aircraft)",
+        "AIRCRAFT_CONSTRUCTION",
+        "Aircraft Construction Number"
+      ],
+      "notes": "Aircraft manufacturer serial number.",
+      "sources": []
+    },
+    "CRYPTO": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "CRYPTO_<ASSET>",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "Digital Currency Address - XBT",
+        "publicKey + currency",
+        "cryptoAddress"
+      ],
+      "notes": "Crypto wallet address; TYPE is CRYPTO_ plus the asset code (CRYPTO_XBT, CRYPTO_ETH, CRYPTO_USDT, CRYPTO_TRX…). A wallet with no known asset uses CRYPTO.",
+      "sources": []
+    },
+    "WIKIDATA": {
+      "feature": "WIKIDATA_ID",
+      "attributes": {
+        "WIKIDATA_ID": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "Wikidata"
+      },
+      "synonyms": [
+        "wikidataId",
+        "QID"
+      ],
+      "notes": "Wikidata QID, the cited feature (F1E): a source citing a QID (e.g. OpenSanctions wikidataId) emits WIKIDATA_ID. A Wikidata-sourced record also carries REF_WIKIDATA_ID.",
+      "sources": [],
+      "config": "Not in the default config: register it (sz_configtool templateAdd {\"feature\": \"WIKIDATA_ID\", \"template\": \"GLOBAL_ID\", \"behavior\": \"F1E\", \"comparison\": \"EXACT_COMP\"}) or the attribute is ignored at load."
+    },
+    "CURP": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "CURP",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "MX"
+      },
+      "issuer": {
+        "country": "MX"
+      },
+      "synonyms": [
+        "CURP",
+        "Clave Única de Registro de Población"
+      ],
+      "notes": "Mexican personal population registry key.",
+      "sources": []
+    },
+    "DNI": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "DNI",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "DNI",
+        "Documento Nacional de Identidad",
+        "D.N.I."
+      ],
+      "notes": "National identity document number (Spain, Argentina, Peru …); always give the country.",
+      "sources": []
+    },
+    "CUI": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "CUI",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "CUI",
+        "Código Único de Identificación"
+      ],
+      "notes": "Unique identification code (Guatemala, Romania company CUI …); always give the country.",
+      "sources": []
+    },
+    "CUIP": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "CUIP",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "MX"
+      },
+      "issuer": {
+        "country": "MX"
+      },
+      "synonyms": [
+        "CUIP"
+      ],
+      "notes": "Mexican police unique id key.",
+      "sources": []
+    },
+    "CNP": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "CNP",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "RO"
+      },
+      "issuer": {
+        "country": "RO"
+      },
+      "synonyms": [
+        "CNP",
+        "Cod Numeric Personal"
+      ],
+      "notes": "Romanian personal numeric code.",
+      "sources": []
+    },
+    "NIE": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "NIE",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "ES"
+      },
+      "issuer": {
+        "country": "ES"
+      },
+      "synonyms": [
+        "NIE",
+        "Número de Identidad de Extranjero"
+      ],
+      "notes": "Spanish foreigner identity number.",
+      "sources": []
+    },
+    "TAZKIRA": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "TAZKIRA",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "AF"
+      },
+      "issuer": {
+        "country": "AF"
+      },
+      "synonyms": [
+        "Tazkira",
+        "Tazkera"
+      ],
+      "notes": "Afghan national identity card.",
+      "sources": []
+    },
+    "CUIT": {
+      "feature": "TAX_ID",
+      "attributes": {
+        "TAX_ID_TYPE": "CUIT",
+        "TAX_ID_NUMBER": "<VALUE>",
+        "TAX_ID_COUNTRY": "AR"
+      },
+      "issuer": {
+        "country": "AR"
+      },
+      "synonyms": [
+        "CUIT",
+        "C.U.I.T."
+      ],
+      "notes": "Argentine tax identification code — a TAX_ID, not a NATIONAL_ID.",
+      "sources": []
+    },
+    "LICENSE": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "LICENSE",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "licenseNumber",
+        "License",
+        "Professional License"
+      ],
+      "notes": "Country-issued business or professional licence (give the country). A state-issued licence uses LICENSE_<STATE>.",
+      "sources": []
+    },
+    "PERMIT": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "PERMIT",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "permitNumber",
+        "Permit"
+      ],
+      "notes": "Permit number.",
+      "sources": []
+    },
+    "BIRTH_CERT": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "BIRTH_CERT",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "Birth Certificate Number"
+      ],
+      "notes": "Birth certificate number.",
+      "sources": []
+    },
+    "RESIDENCY": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "RESIDENCY",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "Residency Number",
+        "Residence Permit",
+        "ROM_PERM_RES"
+      ],
+      "notes": "Residence permit number.",
+      "sources": []
+    },
+    "MILITARY_SERVICE": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "MILITARY_SERVICE",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "militaryRegistrationNumber",
+        "Military ID No."
+      ],
+      "notes": "Military service / registration number.",
+      "sources": []
+    },
+    "ELECTORAL": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "ELECTORAL",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "ELECTORAL_REG",
+        "Electoral Registry No.",
+        "IFE",
+        "Credencial electoral"
+      ],
+      "notes": "Voter / electoral registry number (Mexican IFE credential included).",
+      "sources": []
+    },
+    "REFUGEE_ID": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "REFUGEE_ID",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "Refugee ID Card"
+      ],
+      "notes": "Refugee identity document.",
+      "sources": []
+    },
+    "SEAFARER_ID": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "SEAFARER_ID",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "Seafarer's Identification Document"
+      ],
+      "notes": "Seafarer identity document.",
+      "sources": []
+    },
+    "STATELESS_ID": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "STATELESS_ID",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "Stateless Person ID Card"
+      ],
+      "notes": "Stateless-person identity document.",
+      "sources": []
+    },
+    "TRAVEL_DOC": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "TRAVEL_DOC",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "Travel Document Number"
+      ],
+      "notes": "Travel document other than a passport.",
+      "sources": []
+    },
+    "VISA": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "VISA",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "Visa Number"
+      ],
+      "notes": "Visa number.",
+      "sources": []
+    },
+    "IMMIGRATION": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "IMMIGRATION",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "<CC>"
+      },
+      "issuer": {
+        "country": "<CC>"
+      },
+      "synonyms": [
+        "Immigration No."
+      ],
+      "notes": "Immigration file number.",
+      "sources": []
+    },
+    "TRANSPONDER": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "TRANSPONDER",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "Aircraft Mode S Transponder Code"
+      ],
+      "notes": "Aircraft Mode-S transponder code.",
+      "sources": []
+    },
+    "SCAC": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "SCAC",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "US"
+      },
+      "issuer": {
+        "country": "US"
+      },
+      "synonyms": [
+        "Standard Carrier Alpha Code (SCAC)"
+      ],
+      "notes": "US standard carrier alpha code.",
+      "sources": []
+    },
+    "CAAT": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "CAAT",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "MX"
+      },
+      "issuer": {
+        "country": "MX"
+      },
+      "synonyms": [
+        "Código Alfanumérico Armonizado del Transportista (CAAT)"
+      ],
+      "notes": "Mexican harmonized carrier code.",
+      "sources": []
+    },
+    "CPF": {
+      "feature": "TAX_ID",
+      "attributes": {
+        "TAX_ID_TYPE": "CPF",
+        "TAX_ID_NUMBER": "<VALUE>",
+        "TAX_ID_COUNTRY": "BR"
+      },
+      "issuer": {
+        "country": "BR"
+      },
+      "synonyms": [
+        "CPF",
+        "cpfCode",
+        "Cadastro de Pessoas Físicas"
+      ],
+      "notes": "Brazilian individual taxpayer registry number.",
+      "sources": []
+    },
+    "CNPJ": {
+      "feature": "TAX_ID",
+      "attributes": {
+        "TAX_ID_TYPE": "CNPJ",
+        "TAX_ID_NUMBER": "<VALUE>",
+        "TAX_ID_COUNTRY": "BR"
+      },
+      "issuer": {
+        "country": "BR"
+      },
+      "synonyms": [
+        "CNPJ",
+        "cnpjCode",
+        "Cadastro Nacional da Pessoa Jurídica"
+      ],
+      "notes": "Brazilian legal-entity registry number, used as the company tax id.",
+      "sources": []
+    },
+    "CUIL": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "CUIL",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "AR"
+      },
+      "issuer": {
+        "country": "AR"
+      },
+      "synonyms": [
+        "CUIL",
+        "C.U.I.L."
+      ],
+      "notes": "Argentine labour identification code (individuals).",
+      "sources": []
+    },
+    "USCC": {
+      "feature": "NATIONAL_ID",
+      "attributes": {
+        "NATIONAL_ID_TYPE": "REGISTRATION_NUMBER",
+        "NATIONAL_ID_SUBTYPE": "USCC",
+        "NATIONAL_ID_NUMBER": "<VALUE>",
+        "NATIONAL_ID_COUNTRY": "CN"
+      },
+      "issuer": {
+        "country": "CN"
+      },
+      "synonyms": [
+        "uscCode",
+        "Unified Social Credit Code",
+        "统一社会信用代码"
+      ],
+      "notes": "China's 18-character Unified Social Credit Code — the company registration number: REGISTRATION_NUMBER + SUBTYPE USCC.",
+      "sources": []
+    },
+    "VOEN": {
+      "feature": "TAX_ID",
+      "attributes": {
+        "TAX_ID_TYPE": "VOEN",
+        "TAX_ID_NUMBER": "<VALUE>",
+        "TAX_ID_COUNTRY": "AZ"
+      },
+      "issuer": {
+        "country": "AZ"
+      },
+      "synonyms": [
+        "voenCode",
+        "VÖEN"
+      ],
+      "notes": "Azerbaijan taxpayer identification number.",
+      "sources": []
+    },
+    "BQ_ID": {
+      "feature": "BQ_ID",
+      "attributes": {
+        "BQ_ID": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "BrightQuery"
+      },
+      "synonyms": [
+        "brightQueryId",
+        "BQ_ID",
+        "bqId"
+      ],
+      "notes": "BrightQuery / OpenData.org company id, the cited feature (F1E): any source citing a BrightQuery id emits BQ_ID; BrightQuery/OpenData's own records also carry REF_BQ_ID.",
+      "sources": [],
+      "config": "Not in the default config: register it (sz_configtool templateAdd {\"feature\": \"BQ_ID\", \"template\": \"GLOBAL_ID\", \"behavior\": \"F1E\", \"comparison\": \"EXACT_COMP\"}) or the attribute is ignored at load."
+    },
+    "BVD_ID": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "BVD_ID",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "Bureau van Dijk (Moody's)"
+      },
+      "synonyms": [
+        "bvdId",
+        "BvD ID"
+      ],
+      "notes": "Bureau van Dijk (Orbis) company id.",
+      "sources": []
+    },
+    "ICAO": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "ICAO",
+        "OTHER_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "ICAO"
+      },
+      "synonyms": [
+        "icaoCode",
+        "ICAO airline designator"
+      ],
+      "notes": "ICAO three-letter AIRLINE/OPERATOR designator only. An aircraft TYPE designator (e.g. B738, FtM Airplane.icaoCode) is shared by many aircraft and is NOT an identifier.",
+      "sources": []
+    },
+    "ACCT_NUM": {
+      "feature": "ACCT_NUM",
+      "attributes": {
+        "ACCOUNT_NUMBER": "<VALUE>",
+        "ACCOUNT_DOMAIN": "<BANK_OR_SYSTEM>"
+      },
+      "issuer": {},
+      "synonyms": [
+        "accountId",
+        "bank account",
+        "IBAN"
+      ],
+      "notes": "Financial account number; ACCOUNT_DOMAIN names the issuing bank or system.",
+      "sources": []
+    },
+    "EFX_ID": {
+      "feature": "TRUSTED_ID",
+      "attributes": {
+        "TRUSTED_ID_TYPE": "EFX_ID",
+        "TRUSTED_ID_NUMBER": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "Equifax"
+      },
+      "synonyms": [
+        "EFX_ID",
+        "Equifax ID"
+      ],
+      "notes": "Equifax's curated business id, used by the Equifax mapper as a trusted id across its company/parent/contact records.",
+      "sources": []
+    },
+    "UPIN": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "UPIN",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "US"
+      },
+      "issuer": {
+        "organization": "CMS"
+      },
+      "synonyms": [
+        "UPIN",
+        "Unique Physician Identification Number"
+      ],
+      "notes": "Legacy CMS physician id (pre-NPI).",
+      "sources": []
+    },
+    "LICENSE_STATE": {
+      "feature": "OTHER_ID",
+      "attributes": {
+        "OTHER_ID_TYPE": "LICENSE_<STATE>",
+        "OTHER_ID_NUMBER": "<VALUE>",
+        "OTHER_ID_COUNTRY": "US"
+      },
+      "issuer": {
+        "state": "<STATE>"
+      },
+      "synonyms": [
+        "state licence number",
+        "LicenseNumber + LicenseState"
+      ],
+      "notes": "A STATE-issued licence: OTHER_ID has no state attribute, so put the issuing state in the TYPE (LICENSE_NV, LICENSE_CA …) so the same number from two states stays two identifiers (Senzing guidance: a state-issued number needs its issuing state in the standardized OTHER_ID_TYPE). Use LICENSE for country-issued licences.",
+      "sources": []
+    },
+    "REF_LEI_ID": {
+      "feature": "REF_LEI_ID",
+      "attributes": {
+        "REF_LEI_ID": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "GLEIF"
+      },
+      "synonyms": [],
+      "notes": "The GLEIF record's OWN primary id, asserted as an A1ES feature. Emit it ONLY on GLEIF's own records (one per record), alongside the cited feature LEI_NUMBER; never on a source that merely cites the id. Distinct ids then never co-resolve, however strongly other records tie them together.",
+      "sources": [],
+      "config": "Not in the default config: register it (sz_configtool templateAdd {\"feature\": \"REF_LEI_ID\", \"template\": \"GLOBAL_ID\", \"behavior\": \"A1ES\", \"comparison\": \"EXACT_COMP\"}) before loading the issuing source."
+    },
+    "REF_NPI_ID": {
+      "feature": "REF_NPI_ID",
+      "attributes": {
+        "REF_NPI_ID": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "CMS NPPES"
+      },
+      "synonyms": [],
+      "notes": "The CMS NPPES record's OWN primary id, asserted as an A1ES feature. Emit it ONLY on CMS NPPES's own records (one per record), alongside the cited feature NPI_NUMBER; never on a source that merely cites the id. Distinct ids then never co-resolve, however strongly other records tie them together.",
+      "sources": [],
+      "config": "Not in the default config: register it (sz_configtool templateAdd {\"feature\": \"REF_NPI_ID\", \"template\": \"GLOBAL_ID\", \"behavior\": \"A1ES\", \"comparison\": \"EXACT_COMP\"}) before loading the issuing source."
+    },
+    "REF_OPENSANCTIONS_ID": {
+      "feature": "REF_OPENSANCTIONS_ID",
+      "attributes": {
+        "REF_OPENSANCTIONS_ID": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "OpenSanctions"
+      },
+      "synonyms": [],
+      "notes": "The OpenSanctions record's OWN primary id, asserted as an A1ES feature. Emit it ONLY on OpenSanctions's own records (one per record), alongside the cited feature OPENSANCTIONS_ID; never on a source that merely cites the id. Distinct ids then never co-resolve, however strongly other records tie them together.",
+      "sources": [],
+      "config": "Not in the default config: register it (sz_configtool templateAdd {\"feature\": \"REF_OPENSANCTIONS_ID\", \"template\": \"GLOBAL_ID\", \"behavior\": \"A1ES\", \"comparison\": \"EXACT_COMP\"}) before loading the issuing source."
+    },
+    "REF_BQ_ID": {
+      "feature": "REF_BQ_ID",
+      "attributes": {
+        "REF_BQ_ID": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "BrightQuery"
+      },
+      "synonyms": [],
+      "notes": "The BrightQuery record's OWN primary id, asserted as an A1ES feature. Emit it ONLY on BrightQuery's own records (one per record), alongside the cited feature BQ_ID; never on a source that merely cites the id. Distinct ids then never co-resolve, however strongly other records tie them together.",
+      "sources": [],
+      "config": "Not in the default config: register it (sz_configtool templateAdd {\"feature\": \"REF_BQ_ID\", \"template\": \"GLOBAL_ID\", \"behavior\": \"A1ES\", \"comparison\": \"EXACT_COMP\"}) before loading the issuing source."
+    },
+    "REF_WIKIDATA_ID": {
+      "feature": "REF_WIKIDATA_ID",
+      "attributes": {
+        "REF_WIKIDATA_ID": "<VALUE>"
+      },
+      "issuer": {
+        "organization": "Wikidata"
+      },
+      "synonyms": [],
+      "notes": "The Wikidata record's OWN primary id, asserted as an A1ES feature. Emit it ONLY on Wikidata's own records (one per record), alongside the cited feature WIKIDATA_ID; never on a source that merely cites the id. Distinct ids then never co-resolve, however strongly other records tie them together.",
+      "sources": [],
+      "config": "Not in the default config: register it (sz_configtool templateAdd {\"feature\": \"REF_WIKIDATA_ID\", \"template\": \"GLOBAL_ID\", \"behavior\": \"A1ES\", \"comparison\": \"EXACT_COMP\"}) before loading the issuing source."
+    }
+  },
+  "aliases": {
+    "FEIN": "EIN",
+    "SSN_NUM": "SSN",
+    "SOC_SEC_NO": "SSN",
+    "SOCIAL_SECURITY_NO": "SSN",
+    "DRIVERS_LICENSE_NUMBER": "DRLIC",
+    "DL_NUM": "DRLIC",
+    "DLN": "DRLIC",
+    "PASSPORT_NO": "PASSPORT",
+    "NATIONAL_INSURANCE": "NATIONAL_ID",
+    "PAN_IN": "TAX_ID",
+    "PAN": "TAX_ID",
+    "INNCODE": "INN",
+    "VATCODE": "VAT",
+    "OGRNCODE": "OGRN",
+    "OGRNIPCODE": "OGRNIP",
+    "LEICODE": "LEI",
+    "DUNSCODE": "DUNS",
+    "NPICODE": "NPI",
+    "LEI_NUMBER": "LEI",
+    "REGISTRATIONNUMBER": "REGISTRATION_NUMBER",
+    "REGISTRATION_NUMBER": "REGISTRATION_NUMBER"
+  },
+  "usage": {
+    "how_to_apply": [
+      "This file is the canonical VOCABULARY: per scheme, the Senzing feature + TYPE (+ country/subtype rule) every source must emit. The 'synonyms' are example inputs only.",
+      "WELL-ENUMERATED SOURCE IDS (REF_<X>_ID): when a source is the issuer of a TRULY well-enumerated id (LEI, NPI, OpenSanctions id, BrightQuery id, Wikidata QID — one id per real-world entity), each of ITS OWN records also carries the id as REF_<X>_ID — A1ES, EXACT_COMP — so two distinct ids never co-resolve. Where other sources cite the id for matching, it is ALSO the regular cited feature (F1E, EXACT_COMP) on both sides. Citing sources emit only the cited feature, never the REF_. Not every issued id qualifies: OFAC uids do not (one party can hold several), so OFAC_ID is only the cited F1E feature.",
+      "Mapping a source's own labels onto these entries is MAPPER-SPECIFIC and changes as the source changes; each mapper owns that table. Check a mapper by validating its OUTPUT against this vocabulary.",
+      "Lookup canonical entry and map to Senzing feature + attributes",
+      "TYPE values are the UPPER-CASE canonical scheme (INN, VAT, OGRN, CEDULA); every source emits the same token so cross-source ids share one exclusivity namespace",
+      "GENERIC-BLANK: if the specific scheme cannot be identified, leave the *_TYPE BLANK (the feature already declares the class) -- do NOT invent a per-source token; a blank type still bridges (partial-matches a populated one), an invented token conflicts",
+      "SUBTYPE (NATIONAL_ID only): where a broad TYPE has multiple sub-registries and the source may not know which (e.g. REGISTRATION_NUMBER -> OGRN/OGRNIP), set *_TYPE to the broad scheme and *_SUBTYPE to the specific registry; omit the subtype when only the broad scheme is known and it still partial-matches (Senzing GDEV-4439). TAX_ID has no subtype",
+      "Always include issuer country/state when applicable per spec",
+      "Prefer specific features (SSN/PASSPORT/DRLIC/LEI/DUNS/NPI) before generic NATIONAL_ID/TAX_ID/OTHER_ID",
+      "Entries carrying 'config' name a feature that is not in the default engine config; register it before loading or the attribute is ignored.",
+      "Never map a 'non_identifiers' value to an identifier feature."
+    ],
+    "uncertainty_protocol": [
+      "If token is unknown or ambiguous, ask the user OR perform a curated lookup (no PII, authoritative sources)",
+      "Log conclusion and, if approved, add alias/canonical entry here for reuse"
+    ]
+  },
+  "non_identifiers": {
+    "notes": "Values sources often label as ids but that are NOT unique to one entity — never map them to an identifier feature (Entity Spec: do not use OTHER_ID for values not unique to an entity). Keep them as payload.",
+    "values": [
+      {
+        "label": "Vessel Flag / Other Vessel Flag / Former Vessel Flag",
+        "why": "a country shared by many vessels"
+      },
+      {
+        "label": "Government Gazette Number",
+        "why": "a publication reference, shared"
+      },
+      {
+        "label": "Additional Sanctions Information / PAIPA Section 2 Information / Secondary sanctions risk",
+        "why": "sanctions-program text"
+      },
+      {
+        "label": "kppCode (KPP)",
+        "why": "Russian tax-registration reason code; many companies share the same KPP"
+      },
+      {
+        "label": "ticker / ricCode",
+        "why": "identifies a listed instrument, reused over time and across venues"
+      },
+      {
+        "label": "CRUNCHBASE_URL / any URL",
+        "why": "a web address — map to WEBSITE_ADDRESS if anything"
+      },
+      {
+        "label": "Organization Type / Target Type / Gender / Nationality",
+        "why": "categories, not ids"
+      },
+      {
+        "label": "LOCODE (UN/LOCODE)",
+        "why": "a place code, not an entity id"
+      },
+      {
+        "label": "Aircraft ICAO type designator (e.g. B738)",
+        "why": "an aircraft model code shared by many aircraft"
+      },
+      {
+        "label": "crsNumber (classification-society register number)",
+        "why": "no canonical scheme; not reliably entity-unique"
+      }
+    ]
+  }
+}

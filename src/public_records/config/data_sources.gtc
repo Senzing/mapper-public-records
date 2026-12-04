@@ -1,0 +1,13 @@
+# Registers the DATA_SOURCE of every source this repository maps. Safe to re-apply: a data source that
+# already exists is reported and skipped. Apply with `sz_configtool -f <this file>`.
+addDataSource PPP_LOANS
+addDataSource US-LABOR-VIOLATIONS
+addDataSource IRS-EO
+addDataSource NV-CANNABIS
+addDataSource SAM-EXCLUSIONS
+addDataSource HHS-OIG-LEIE
+addDataSource FINCEN-MSB
+addDataSource FDA-WDD-3PL
+addDataSource GLEIF
+
+save

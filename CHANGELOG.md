@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The changelog format is based on [Keep a Changelog] and [CommonMark].
+This project adheres to [Semantic Versioning].
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-04
+
+### Added to 0.1.0
+
+- Mappers for the GLEIF Golden Copy and eight US public sources: SBA PPP loans, DOL wage and hour
+  enforcement, IRS exempt organizations, Nevada cannabis licensees, SAM.gov exclusions, HHS OIG exclusions,
+  FinCEN money services businesses and FDA wholesale distributors (including 3PLs).
+- `mapper-public-records` command: `list`, `build`, `map`, `check-ids` and `check-shape`.
+- Every download is verified against the sha256 pinned in `sources.yaml`; `--accept-new` takes a new
+  snapshot and prints its hash, and `--latest` takes the newest GLEIF publish.
+- Identifier conformance against a vendored, version-pinned Senzing identifier crosswalk (v0.4.0).
+- Engine configuration files: `config/data_sources.gtc`, `config/national_id_subtype.gtc` and
+  `sources/gleif/gleif_config_updates.gtc`.
+- Licence or terms, cadence and URL for every source.
+- Tests for every mapper, the shared engine, downloads, both checks and the command line.
+
+### Changed in 0.1.0 (from the mappers this repository was split out of)
+
+- DOL wage and hour: the legal name is `PRIMARY` and the trade name `DBA` (they were the other way round,
+  with the legal name typed `LEGAL`); a trade name equal to the legal name is not repeated.
+- FDA and FinCEN: a DBA name equal to the primary name is not repeated.
+- PPP loans: loans to sole proprietors, self-employed individuals and independent contractors carry the
+  borrower name as `NAME_FULL` with no `RECORD_TYPE`, since the single name field does not say whether
+  it holds a person or a business.
+- GLEIF: downloads the pinned publish rather than always the latest one.
+
+[CommonMark]: https://commonmark.org/
+[Keep a Changelog]: https://keepachangelog.com/
+[Semantic Versioning]: https://semver.org/

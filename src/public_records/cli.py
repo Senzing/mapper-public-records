@@ -16,6 +16,7 @@ PUBLIC_RECORDS_DL / PUBLIC_RECORDS_OUT environment variables.
 
 import argparse
 import importlib
+import itertools
 import os
 import shlex
 import subprocess
@@ -63,7 +64,11 @@ def spec_path(src):
 
 
 def map_source(src, files, out_dir):
-    """Map one source's local `files` ({kind: path}); return [(output path, records written)]."""
+    """Map one source's local `files` ({kind: path}); return [(output path, records written)].
+
+    A source with its own `build` (GLEIF) gets the files by kind; any other source's files are read in order
+    as one stream of rows.
+    """
     module, spec = mapper_module(src), common.load_yaml(spec_path(src))
     if hasattr(module, "build"):
         written = module.build(spec, files, out_dir, src["output"])
@@ -71,10 +76,10 @@ def map_source(src, files, out_dir):
             path = (spec_path(src).parent / config).resolve()
             print(f"Senzing config: apply {path} (sz_configtool -f) before loading", file=sys.stderr)
         return written
-    (path,) = files.values()
     reader = getattr(module, "rows", common.read_csv)
+    rows = itertools.chain.from_iterable(reader(path, spec) for path in files.values())  # in `files` order
     out = out_dir / src["output"]
-    counts = common.map_rows(reader(path, spec), spec, out)
+    counts = common.map_rows(rows, spec, out)
     print(f"{spec['data_source']}: {counts}", file=sys.stderr)
     return [(out, counts.written)]
 

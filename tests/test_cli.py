@@ -6,7 +6,7 @@ import shutil
 
 import pytest
 import yaml
-from conftest import FIXTURES, read_jsonl, zip_file
+from conftest import FIXTURES, IRS_EO, read_jsonl, zip_file
 
 from public_records import cli, fetch
 
@@ -27,7 +27,7 @@ def remote(tmp_path):
              for kind in ("lei2", "rr", "repex")}
     gleif["registration_authorities"] = FIXTURES / "gleif" / "registration-authorities.json"
     sources = {
-        "IRS-EO": {**PACKAGED["IRS-EO"], "files": {"data": entry(data / "irs_eo.csv")}},
+        "IRS-EO": {**PACKAGED["IRS-EO"], "files": {path.stem: entry(path) for path in IRS_EO}},
         "SAM-EXCLUSIONS": {**PACKAGED["SAM-EXCLUSIONS"], "files": {"data": entry(
             sam_zip, member_sha256=fetch.sha256_file(data / "sam_exclusions.csv"))}},
         "GLEIF": {**PACKAGED["GLEIF"], "files": {k: entry(p) for k, p in gleif.items()}},
@@ -48,11 +48,12 @@ def test_build_fetches_maps_and_gates(remote, tmp_path, capsys):
     assert run(remote, tmp_path, "--engine-config", str(CONFIG), "--analyzer", analyzer) == 0
     out = capsys.readouterr().out
     assert "ALL GATES PASSED" in out and "PASS analyzer" in out
-    assert [r["RECORD_ID"] for r in read_jsonl(tmp_path / "out" / "irs_eo.jsonl")] == ["000000001", "000000002"]
+    irs = [r["RECORD_ID"] for r in read_jsonl(tmp_path / "out" / "irs_eo.jsonl")]
+    assert irs == ["000000001", "000000002", "000000003", "000000004"]  # eo1..eo4, in sources.yaml order
     assert len(read_jsonl(tmp_path / "out" / "sam_exclusions.jsonl")) == 5
     assert len(read_jsonl(tmp_path / "out" / "gleif.jsonl")) == 7  # every LEI but the annulled one
     provenance = (tmp_path / "dl" / SETTINGS["provenance_log"]).read_text(encoding="utf-8").splitlines()
-    assert len(provenance) == 6  # IRS + SAM + the four GLEIF files
+    assert len(provenance) == 9  # the four IRS files + SAM + the four GLEIF files
     # a second run reuses the verified downloads, even with --no-fetch
     assert run(remote, tmp_path, "--no-fetch", "irs_eo") == 0
     assert "SKIP shape check" in capsys.readouterr().out
@@ -60,7 +61,7 @@ def test_build_fetches_maps_and_gates(remote, tmp_path, capsys):
 
 def test_build_stops_on_a_new_snapshot(remote, tmp_path, capsys):
     doc = yaml.safe_load(remote.read_text(encoding="utf-8"))
-    doc["sources"]["IRS-EO"]["files"]["data"]["sha256"] = "0" * 64
+    doc["sources"]["IRS-EO"]["files"]["eo2"]["sha256"] = "0" * 64
     remote.write_text(yaml.safe_dump(doc), encoding="utf-8")
     assert run(remote, tmp_path, "IRS-EO") == 1
     assert "rerun with --accept-new" in capsys.readouterr().err
@@ -70,7 +71,7 @@ def test_build_stops_on_a_new_snapshot(remote, tmp_path, capsys):
 
 def test_build_reports_an_unreachable_url(remote, tmp_path, capsys):
     doc = yaml.safe_load(remote.read_text(encoding="utf-8"))
-    doc["sources"]["IRS-EO"]["files"]["data"]["url"] = (tmp_path / "gone.csv").as_uri()
+    doc["sources"]["IRS-EO"]["files"]["eo1"]["url"] = (tmp_path / "gone.csv").as_uri()
     remote.write_text(yaml.safe_dump(doc), encoding="utf-8")
     assert run(remote, tmp_path, "IRS-EO") == 1
     assert capsys.readouterr().err.splitlines()[-1].startswith("FAILED: ")
@@ -124,8 +125,8 @@ def test_build_with_the_senzing_json_analyzer(remote, tmp_path):
 
 
 def test_map_command(tmp_path, capsys):
-    assert cli.main(["map", "irs-eo", str(tmp_path), str(FIXTURES / "sources" / "irs_eo.csv")]) == 0
-    assert len(read_jsonl(tmp_path / "irs_eo.jsonl")) == 2
+    assert cli.main(["map", "irs-eo", str(tmp_path), *map(str, IRS_EO)]) == 0
+    assert len(read_jsonl(tmp_path / "irs_eo.jsonl")) == 4
     assert "irs_eo.jsonl" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="lei2, rr, repex, registration_authorities"):
         cli.main(["map", "GLEIF", str(tmp_path), "one.zip"])
@@ -141,7 +142,7 @@ def test_list_command(capsys):
 
 def test_check_commands(tmp_path):
     mapped = tmp_path / "irs_eo.jsonl"
-    cli.main(["map", "IRS-EO", str(tmp_path), str(FIXTURES / "sources" / "irs_eo.csv")])
+    cli.main(["map", "IRS-EO", str(tmp_path), *map(str, IRS_EO)])
     assert cli.main(["check-ids", str(mapped)]) == 0
     assert cli.main(["check-ids", "--crosswalk", str(BASE / SETTINGS["crosswalk"]), str(mapped)]) == 0
     assert cli.main(["check-shape", "--engine-config", str(CONFIG), str(mapped)]) == 0

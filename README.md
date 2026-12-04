@@ -97,7 +97,7 @@ Every download is checked against the sha256 pinned in `sources.yaml`. A file al
 matches its pin is reused without downloading. When the publisher has moved on, the build stops:
 
 ```text
-FAILED: dl/IRS-EO/eo_nv.csv: 2356626 bytes, sha256 a917a48f… (pinned 1a833e82…)
+FAILED: dl/IRS-EO/eo1.csv: <bytes> bytes, sha256 <new sha256> (pinned 5d1047c1…)
   the file is not the pinned snapshot; rerun with --accept-new to use it and pin the new sha256 in sources.yaml
 ```
 
@@ -194,11 +194,13 @@ Run the checks on any file with `check-ids` and `check-shape`.
 ## How a source is mapped
 
 Everything source-specific that is data lives in the source's YAML: data source, record type, record
-id, features (source column to attribute, with constants such as `NAME_TYPE`) and
-payload. The shared engine in [`common.py`](src/public_records/common.py) documents the spec keys. A
-source with a quirk of its own (a workbook, a trailing legend, a licence typed by its issuing state) adds
-a small `rows` hook in its `mapper.py`; the columns the hook reads come from the YAML too. GLEIF, with
-three files and relationships between records, has its own build in its `mapper.py`.
+id, features (source column to attribute, with constants such as `NAME_TYPE`) and payload. The shared
+engine in [`common.py`](src/public_records/common.py) documents the spec keys. A source with a quirk of
+its own (a workbook, a trailing legend, a licence typed by its issuing state) adds a small `rows` hook in
+its `mapper.py`; the columns the hook reads come from the YAML too. A source published as several files
+(the IRS regional files) lists each under `files` in `sources.yaml`, and they are mapped in that order as
+one input. GLEIF, with three files and relationships between records, has its own build in its
+`mapper.py`.
 
 ## Tests
 

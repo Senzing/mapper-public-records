@@ -13,6 +13,11 @@ This project adheres to [Semantic Versioning].
   publisher files (IRS 2026-11-09, HHS OIG 2026-11-10, FDA 2026-12-04).
 - Every source maps every record in its file. The Las Vegas (and, for GLEIF, London and Moscow) row
   selection is gone, with the `--all-rows` option and the `select` blocks in the source YAML.
+- IRS exempt organizations maps the whole EO BMF extract: the four regional files `eo1` to `eo4`
+  (about 2.0 million organizations) instead of the Nevada file. A source can now list several files in
+  `sources.yaml`; they are mapped in order as one input.
+- DOL wage and hour maps every case (about 371,000) instead of the Nevada cases. DOL offers the data only
+  through its Open Data Portal API, which needs a key, so the pin stays on the public mirror.
 - GLEIF writes one output file, `gleif.jsonl`, and streams the Golden Copy without holding the records
   in memory.
 - Sources whose publisher states no reuse terms point to the publisher's site instead of saying

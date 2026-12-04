@@ -1,4 +1,4 @@
-"""IRS EO Business Master File state extract -> IRS-EO; mapping data in irs_eo.yaml."""
+"""IRS EO Business Master File extract (regional files) -> IRS-EO; mapping data in irs_eo.yaml."""
 
 import re
 

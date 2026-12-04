@@ -1,4 +1,4 @@
-# IRS Exempt Organizations Business Master File extract (per-state CSV, eo_<st>.csv) -> IRS-EO.
+# IRS Exempt Organizations Business Master File extract (regional CSVs eo1..eo4, read as one) -> IRS-EO.
 # One record per organization (RECORD_ID = EIN). Codes stay raw; the IRS EO BMF data dictionary
 # decodes them. ICO is an "in care of" contact, not the organization, so it is payload.
 data_source: IRS-EO

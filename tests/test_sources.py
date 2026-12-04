@@ -2,7 +2,7 @@
 
 import openpyxl
 import pytest
-from conftest import FIXTURES, features, spec, zip_file
+from conftest import FIXTURES, IRS_EO, features, spec, zip_file
 
 from public_records.sources.fda_wdd_3pl import mapper as fda
 from public_records.sources.fincen_msb import mapper as fincen
@@ -45,8 +45,8 @@ def test_us_labor_violations(map_fixture):
 
 
 def test_irs_eo(map_fixture):
-    (out,) = map_fixture("IRS-EO", DATA / "irs_eo.csv")
-    assert set(out) == {"000000001", "000000002"}
+    (out,) = map_fixture("IRS-EO", *IRS_EO)
+    assert set(out) == {"000000001", "000000002", "000000003", "000000004"}  # every regional file, as one input
     rec = out["000000001"]
     assert features(rec, "TAX_ID_NUMBER") == [{"TAX_ID_TYPE": "EIN", "TAX_ID_COUNTRY": "US",
                                                "TAX_ID_NUMBER": "000000001"}]
@@ -56,7 +56,7 @@ def test_irs_eo(map_fixture):
 
 def test_irs_eo_rows_hook_column_comes_from_yaml():
     custom = {**spec("IRS-EO"), "in_care_of": {"column": "NAME", "strip": "^EXAMPLE "}}
-    rows = list(irs.rows(DATA / "irs_eo.csv", custom))
+    rows = list(irs.rows(IRS_EO[0], custom))
     assert rows[0]["NAME"] == "FOUNDATION"
 
 

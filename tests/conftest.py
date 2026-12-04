@@ -9,6 +9,7 @@ import pytest
 from public_records import cli, common
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
+IRS_EO = [FIXTURES / "sources" / "irs_eo" / f"eo{n}.csv" for n in range(1, 5)]  # the four regional files
 
 
 def source(key):

@@ -8,6 +8,8 @@
 #   files      kind -> {file, url, sha256 [, bytes] [, post_data] [, member_sha256] [, paged]}: every download
 #              is verified against `sha256` (and, for a zip, its single member against `member_sha256`).
 #              A mismatch fails the build unless --accept-new, which prints the new hash to pin here.
+#              A source with several files and no build of its own (IRS-EO) maps them in this order as one
+#              input; GLEIF's build reads its kinds by name.
 #   snapshot   the data date of the pinned file (publisher date, else HTTP Last-Modified)
 #   retrieved  when the pinned file was downloaded
 #   cadence    how often the publisher refreshes it
@@ -15,8 +17,9 @@
 #              statement, a pointer to the publisher's site
 #
 # This repository ships no source data: `build` downloads each file from its publisher, and the data is
-# used under that publisher's terms. Terms were checked 2026-12-04. SBA, SAM.gov and the CCB publish dated file names; IRS, HHS OIG, FinCEN,
-# FDA and the DOL mirror replace the file at a fixed URL, so a fresh fetch of those differs from the pin.
+# used under that publisher's terms. Terms were checked 2026-12-04. SBA, SAM.gov and the CCB publish dated
+# file names; IRS, HHS OIG, FinCEN, FDA and the DOL mirror replace the file at a fixed URL, so a fresh fetch
+# of those differs from the pin.
 settings:
   provenance_log: provenance.tsv  # appended under --dl: time, source, kind, bytes, sha256, url per download
   crosswalk: crosswalk/identifier_crosswalk.json  # vendored copy, relative to this file (crosswalk/README.md)
@@ -47,31 +50,35 @@ sources:
     mapper: us_labor_violations
     spec: us_labor_violations.yaml
     output: us_labor_violations.jsonl
-    # The official export (DOL Open Data Portal, WHD "Enforcement", api WHD/enforcement) needs a free
-    # X-API-KEY. This snapshot is the public WHISARD mirror (labordata.bunkum.us, a Datasette an
-    # independent project builds from the DOL data): its NV cases. Swap in the official export once a
-    # key is registered.
+    # DOL publishes WHD enforcement only through its Open Data Portal API (WHD "Enforcement",
+    # api WHD/enforcement), which needs a free X-API-KEY (a keyless request is refused with 401); the old
+    # enforcedata.dol.gov bulk downloads are gone. This snapshot is therefore the public WHISARD mirror
+    # (labordata.bunkum.us, a Datasette an independent project builds from the DOL data): every case,
+    # streamed as one CSV. Swap in the official export once a key is registered.
     landing: https://labordata.bunkum.us/whisard
     official: https://dataportal.dol.gov/
-    snapshot: 2026-10-09  # latest load_dt in the file
-    retrieved: 2026-11-01
+    snapshot: 2026-11-03  # latest load_dt in the file
+    retrieved: 2026-12-04
     cadence: WHD refreshes roughly quarterly; the mirror checks daily (https://labordata.bunkum.us/whisard.json)
     licence: >-
       Mirror metadata gives source_license Public Domain Mark 1.0 (https://labordata.bunkum.us/whisard.json) and
       sets no licence of its own. DOL: federal materials "are generally part of the public domain" and may not be
       used to imply DOL endorsement (https://www.dol.gov/general/aboutdol/copyright). For the DOL Open Data
-      Portal dataset itself see https://dataportal.dol.gov/. This repository ships no data; obtain it from the publisher under its terms.
+      Portal dataset itself see https://dataportal.dol.gov/. This repository ships no data; obtain it from
+      the publisher under its terms.
     files:
       data:
-        file: whd_whisard_nv.csv
-        url: https://labordata.bunkum.us/whisard/cases.csv?st_cd__exact=NV&_stream=on&_size=max
-        bytes: 706493
-        sha256: 0792730aaec524d39a4130aa733672c2f227fc7646d4bc4cf18e13ec483cdd3c
+        file: whd_whisard.csv
+        url: https://labordata.bunkum.us/whisard/cases.csv?_stream=on&_size=max
+        bytes: 85705928
+        sha256: d68a56be5ea85b128ac1d7af2dca3956cff1b5268e8f2d07f0def60a4a3c7330
 
   IRS-EO:
     mapper: irs_eo
     spec: irs_eo.yaml
     output: irs_eo.jsonl
+    # The EO BMF extract comes as four regional files that together hold every organization once (the
+    # per-state files and eo_xx / eo_pr, international and Puerto Rico, are subsets of them).
     landing: https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf
     snapshot: 2026-11-09  # HTTP Last-Modified
     retrieved: 2026-12-04
@@ -80,11 +87,26 @@ sources:
       "is not subject to copyright and may be freely copied" (federal-employee content; third-party material
       excluded); https://www.irs.gov/about-irs/use-of-content-from-irsgov
     files:
-      data:
-        file: eo_nv.csv
-        url: https://www.irs.gov/pub/irs-soi/eo_nv.csv
-        bytes: 2356626
-        sha256: a917a48f3d8a512cf40cd40503e5f1a3b0be75dcc0758b57366a902ac40b2658
+      eo1:
+        file: eo1.csv
+        url: https://www.irs.gov/pub/irs-soi/eo1.csv
+        bytes: 49166596
+        sha256: 5d1047c15cb6109b73ed244da97961b92a3ec122ac4419f354d248dc059df4e6
+      eo2:
+        file: eo2.csv
+        url: https://www.irs.gov/pub/irs-soi/eo2.csv
+        bytes: 127286751
+        sha256: 46db809791e9cfe785c74fd6028ed18612f8a639edf763142c017cce3446ccfa
+      eo3:
+        file: eo3.csv
+        url: https://www.irs.gov/pub/irs-soi/eo3.csv
+        bytes: 167027760
+        sha256: 4902eab594c4be7312192bb03ee5082580ca208bd4f6b9b5a6bcfc009c8f27f4
+      eo4:
+        file: eo4.csv
+        url: https://www.irs.gov/pub/irs-soi/eo4.csv
+        bytes: 886271
+        sha256: 3c161b91056ea9291723aa608e40fe093a605238866e4ef8de8d6d9e26ce325c
 
   NV-CANNABIS:
     mapper: nv_cannabis
@@ -137,7 +159,8 @@ sources:
     retrieved: 2026-12-04
     cadence: monthly ("Every month, this file is replaced with the most current version")
     licence: >-
-      See the publisher's site, https://oig.hhs.gov/exclusions/. This repository ships no data; obtain it from the publisher under its terms.
+      See the publisher's site, https://oig.hhs.gov/exclusions/. This repository ships no data; obtain it
+      from the publisher under its terms.
     files:
       data:
         file: UPDATED.csv
@@ -157,7 +180,8 @@ sources:
     cadence: weekly (https://www.fincen.gov/questions-answers-general-information-about-msb-registrant-search-web-page)
     licence: >-
       See the publisher's site, https://msb.fincen.gov/; data.gov lists the dataset as CC0
-      (https://catalog.data.gov/dataset/money-services-business-msb-registrant-search). This repository ships no data; obtain it from the publisher under its terms.
+      (https://catalog.data.gov/dataset/money-services-business-msb-registrant-search). This repository ships
+      no data; obtain it from the publisher under its terms.
     files:
       data:
         file: msb_registrants.tsv

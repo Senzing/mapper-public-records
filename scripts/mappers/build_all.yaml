@@ -1,0 +1,73 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+#
+# What build_all.py builds. Download URLs live in sources.yaml (one key per source); this file says
+# which tool turns each download into which demo file. `~` is expanded; relative tool paths are
+# relative to `root`. Outputs: <root>/out/<group>/<out>; downloads: <root>/dl/<source key>/<file>.
+root: ~/open_dev/szwi-data/remap
+analyzer: tools/sz_json_analyzer.py
+crosswalk: ~/open_dev/szmcp-xwalk/data/current/reference/identifier_crosswalk.json
+# Exported engine config (G2_CONFIG.CFG_ATTR, i.e. with the demo's registered custom features) that
+# features_shape_check.py checks attribute names against; relative to `root`.
+shape_config: build/registered-config.json
+
+# OFAC = the ENTIRE SDN list (owner decision, not city-sliced), mapped by mapper-ofac-advanced.
+ofac:
+  source: OFAC_ADVANCED
+  repo: ~/open_dev/mapper-ofac-advanced
+  commit: da7f548  # branch align-registration-number-canonical; refuses a src/ that differs from it
+  group: ofac
+  out: ofac.jsonl
+
+# Public US sources mapped by scripts/mappers/map_*.py (row selection = the YAML spec's `select`).
+mappers:
+  - {source: PPP_LOANS, script: map_ppp_loans.py, group: public, out: ppp_loans.jsonl}
+  - {source: US-LABOR-VIOLATIONS, script: map_us_labor_violations.py, group: public, out: us_labor_violations.jsonl}
+  - {source: IRS-EO, script: map_irs_eo.py, group: public, out: irs_eo.jsonl}
+  - {source: NV-CANNABIS, script: map_nv_cannabis.py, group: public, out: nv_cannabis.jsonl}
+  - {source: SAM-EXCLUSIONS, script: map_sam_exclusions.py, group: public, out: sam_exclusions.jsonl}
+  - {source: HHS-OIG-LEIE, script: map_hhs_oig_leie.py, group: public, out: hhs_oig_leie.jsonl}
+  - {source: FINCEN-MSB, script: map_fincen_msb.py, group: public, out: fincen_msb.jsonl}
+  - {source: FDA-WDD-3PL, script: map_fda_wdd_3pl.py, group: public, out: fda_wdd_3pl.jsonl}
+
+# Commercial CORD files: optional "A" cut (cord/sz_cord_subset.py) of the FULL site file, then the
+# transformer, then cord/sanity_check.py. Nomino files are dropped (replaced by public sources).
+cord:
+  - {source: CORD-GLOBALDATA, table: globaldata.yaml, subset: false, group: cord, out: globaldata-london_central_a.jsonl}
+  - {source: CORD-PROFOUND, table: profound.yaml, subset: false, group: cord, out: profound-lasvegas.jsonl}
+  - {source: CORD-EQUIFAX, table: equifax.yaml, subset: true, group: cord, out: equifax-lasvegas_a.jsonl}
+  - {source: CORD-OPENDATA, table: opendata.yaml, subset: true, group: cord, out: opendata-lasvegas_a.jsonl}
+
+# Sub-pipelines maintained in their own directories (opensanctions/, icij/, npi/, gleif/). Each runs only when
+# its `requires` file (relative to scripts/mappers) is present, else it is skipped with a notice. `run`
+# is the argv (plus `no_fetch_args` under --no-fetch); placeholders: {here} = scripts/mappers, {root}, {analyzer}, {crosswalk}. After it runs,
+# every file matching `outputs` under <root>/out/<group>/ is gated like the files above.
+sub_pipelines:
+  - name: opensanctions
+    requires: opensanctions/build.sh
+    group: opensanctions
+    run: [bash, "{here}/opensanctions/build.sh", --dl-dir, "{root}/dl/opensanctions",
+          --out-dir, "{root}/out/opensanctions", --opensanctions-repo, ~/open_dev/opensanctions/opensanctions,
+          --analyzer, "{analyzer}", --crosswalk, "{crosswalk}"]
+    no_fetch_args: [--skip-fetch]
+    outputs: "*-*.jsonl"
+  - name: icij
+    requires: icij/build_icij.py
+    group: icij
+    run: [uv, run, --script, "{here}/icij/build_icij.py", --dl, "{root}/dl/icij",
+          --out, "{root}/out/icij", --tools, "{root}/tools/icij"]
+    outputs: "icij-*.jsonl"
+  - name: npi
+    requires: npi/build_npi.py  # NPPES bulk zip (NBER mirror) -> mapper-npi (PR #239) -> selection
+    group: npi
+    run: [uv, run, --script, "{here}/npi/build_npi.py", --dl, "{root}/dl/npi/nber",
+          --out, "{root}/out/npi", --mapper, ~/open_dev/mapper-npi]
+    outputs: "npi-*.jsonl"
+  - name: gleif
+    requires: gleif/build_gleif.py  # GLEIF Golden Copy (lei2 + rr + repex CSV zips) -> city selection
+    group: gleif
+    run: [uv, run, --script, "{here}/gleif/build_gleif.py", --dl, "{root}/dl/gleif", --out, "{root}/out/gleif"]
+    outputs: "gleif-*.jsonl"

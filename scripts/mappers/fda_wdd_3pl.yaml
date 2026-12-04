@@ -1,0 +1,33 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+# FDA DSCSA annual-reporting file for prescription drug wholesale distributors (WDD) and third-party
+# logistics providers (3PL), updated every business day -> FDA-WDD-3PL. One record per facility licence
+# (RECORD_ID = digest of facility + licence). Licences are state-issued: OTHER_ID LICENSE_<STATE> + US
+# per the crosswalk (the script derives the TYPE from License_State, e.g. US-NV -> LICENSE_NV).
+data_source: FDA-WDD-3PL
+record_type: ORGANIZATION
+record_id:
+  hash: [Type, Facility_Name, Facility_Street, Facility_City, Facility_State, License_State, License_Number]
+duplicates: skip
+encoding: cp1252
+delimiter: "\t"
+select:
+  address: [Facility_Street, Facility_City, Facility_State]
+  city: las vegas
+  state: nv
+features:
+  - constants: {NAME_TYPE: PRIMARY}
+    columns: {NAME_ORG: Facility_Name}
+  - constants: {NAME_TYPE: DBA}
+    columns: {NAME_ORG: Doing_Business_As}
+  - constants: {ADDR_TYPE: BUSINESS, ADDR_COUNTRY: US}
+    columns: {ADDR_LINE1: Facility_Street, ADDR_CITY: Facility_City, ADDR_STATE: Facility_State}
+  - constants: {OTHER_ID_COUNTRY: US}
+    columns: {OTHER_ID_TYPE: _license_type, OTHER_ID_NUMBER: _license_number}
+  - constants: {PHONE_TYPE: WORK}
+    columns: {PHONE_NUMBER: Facility_Contact_Phone}
+  - columns: {EMAIL_ADDRESS: Facility_Contact_Email}
+payload: [Type, License_State, License_Number, License_Expiration_Date, Facility_Contact_Name, Reporting_Year]

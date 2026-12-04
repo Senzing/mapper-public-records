@@ -1,0 +1,172 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+#
+# GLEIF Golden Copy (CC0) -> the demo's GLEIF city files. build_gleif.py reads this; everything
+# source-specific that is data rather than logic lives here. Sourced DIRECTLY from GLEIF (owner
+# decision 2026-11-02), replacing the OpenSanctions-derived gleif-*.jsonl.
+# Engine config the output needs beyond a default Senzing config (REF_LEI_ID, NATIONAL_ID_SUBTYPE); relative
+# to this file. The mapper prints it so whoever loads the output knows to apply it first.
+senzing_config: gleif_config_updates.gtc
+source:
+  # The golden-copy publish API names the latest files; build_gleif.py downloads each `files` kind's
+  # full-file in `format` and records publish date, URL, bytes and sha256 in <dl>/manifest.json.
+  api: https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest
+  format: csv  # zip of one CSV per kind: streamed row by row, never extracted
+  files:
+    lei2: LEI-CDF Level 1 entity records
+    rr: Level 2 relationship records (direct / ultimate parents, branches, funds)
+    repex: Level 2 reporting exceptions (why no parent is reported)
+  # GLEIF Registration Authorities list (RA codes); fetched for provenance and to check the table below.
+  registration_authorities: https://api.gleif.org/api/v1/registration-authorities?page%5Bsize%5D=200&page%5Bnumber%5D={page}
+  licence: CC0 1.0 (GLEIF Golden Copy; https://www.gleif.org/en/meta/lei-data-terms-of-use)
+
+data_source: GLEIF
+record_type: ORGANIZATION
+domain: GLEIF  # REL_ANCHOR_DOMAIN / REL_POINTER_DOMAIN; anchor and pointer keys are LEIs
+output: "gleif-{name}.jsonl"
+
+# Entity records whose Registration.RegistrationStatus is listed here are not mapped: ANNULLED = issued
+# in error; DUPLICATE = a second LEI for an entity that has another (the surviving LEI is mapped).
+skip_registration_status: [ANNULLED, DUPLICATE]
+
+# CORD's selection rule. An address is ONE legal or headquarters address (any of its language forms:
+# the native one, ALTERNATIVE_LANGUAGE_* and *_ASCII_TRANSLITERATED_*), its parts joined with ", " and
+# lower-cased. A record is kept for a city when one of its addresses holds a city token as a WHOLE token
+# (start, space, comma or hyphen before; end, space or comma after) and every `require` token too.
+# GLEIF regions are ISO 3166-2 ("US-NV"), so the hyphen boundary makes "nv" match "us-nv".
+cities:
+  lasvegas: {tokens: [las vegas], require: [nv]}
+  london: {tokens: [london]}
+  moscow: {tokens: [moscow, москва]}
+
+# CSV column groups. {n} is the 1-based repeat index of a repeated group.
+columns:
+  lei: LEI
+  legal_name: Entity.LegalName
+  other_names:
+    - {value: "Entity.OtherEntityNames.OtherEntityName.{n}", type: "Entity.OtherEntityNames.OtherEntityName.{n}.type", repeat: 5}
+    - {value: "Entity.TransliteratedOtherEntityNames.TransliteratedOtherEntityName.{n}", type: "Entity.TransliteratedOtherEntityNames.TransliteratedOtherEntityName.{n}.type", repeat: 5}
+  addresses:
+    - {prefix: Entity.LegalAddress, kind: LEGAL_ADDRESS}
+    - {prefix: Entity.HeadquartersAddress, kind: HEADQUARTERS_ADDRESS}
+    - {prefix: "Entity.OtherAddresses.OtherAddress.{n}", type: "Entity.OtherAddresses.OtherAddress.{n}.type", repeat: 5}
+    - {prefix: "Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}", type: "Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.type", repeat: 5}
+  # Address parts after the prefix, in the order they become ADDR_LINE1..ADDR_LINE6 (overflow joins line 6).
+  address_lines: [FirstAddressLine, AddressNumber, AddressNumberWithinBuilding, MailRouting,
+                  AdditionalAddressLine.1, AdditionalAddressLine.2, AdditionalAddressLine.3]
+  address_city: City
+  address_region: Region      # ISO 3166-2; ADDR_STATE drops the "<country>-" prefix
+  address_country: Country
+  address_postal: PostalCode
+  ra_id: Entity.RegistrationAuthority.RegistrationAuthorityID
+  ra_entity_id: Entity.RegistrationAuthority.RegistrationAuthorityEntityID
+  jurisdiction: Entity.LegalJurisdiction  # "US-DE" or "RU": the id's country is its first two letters
+  creation_date: Entity.EntityCreationDate
+  registration_status: Registration.RegistrationStatus
+  rr_child: Relationship.StartNode.NodeID
+  rr_child_type: Relationship.StartNode.NodeIDType
+  rr_parent: Relationship.EndNode.NodeID
+  rr_parent_type: Relationship.EndNode.NodeIDType
+  rr_type: Relationship.RelationshipType
+  rr_status: Relationship.RelationshipStatus
+  rr_registration_status: Registration.RegistrationStatus
+  repex_lei: LEI
+  repex_category: Exception.Category
+  repex_reason: "Exception.Reason.{n}"
+  repex_reason_repeat: 5
+
+# GLEIF name type -> NAME_TYPE (the legal name is PRIMARY). Unlisted types are AKA.
+name_types:
+  TRADING_OR_OPERATING_NAME: DBA
+  PREVIOUS_LEGAL_NAME: AKA
+  ALTERNATIVE_LANGUAGE_LEGAL_NAME: AKA
+  PREFERRED_ASCII_TRANSLITERATED_LEGAL_NAME: AKA
+  AUTO_ASCII_TRANSLITERATED_LEGAL_NAME: AKA
+
+# Address kind -> (ADDR_TYPE, the address group the city selection treats it as). Headquarters are the
+# physical location, so BUSINESS (weighted for organizations); a legal address identical to the
+# headquarters is emitted once, as BUSINESS. Unlisted other-address types are not mapped.
+address_types:
+  LEGAL_ADDRESS: LEGAL
+  HEADQUARTERS_ADDRESS: BUSINESS
+  ALTERNATIVE_LANGUAGE_LEGAL_ADDRESS: LEGAL
+  ALTERNATIVE_LANGUAGE_HEADQUARTERS_ADDRESS: BUSINESS
+  PREFERRED_ASCII_TRANSLITERATED_LEGAL_ADDRESS: LEGAL
+  AUTO_ASCII_TRANSLITERATED_LEGAL_ADDRESS: LEGAL
+  PREFERRED_ASCII_TRANSLITERATED_HEADQUARTERS_ADDRESS: BUSINESS
+  AUTO_ASCII_TRANSLITERATED_HEADQUARTERS_ADDRESS: BUSINESS
+
+# Values that mean "no value" in an id column.
+null_values: ["", "N/A", "NA", "NONE", "NULL", "-", "0"]
+
+# Registration authority (GLEIF RA code) -> how its RegistrationAuthorityEntityID is mapped.
+# Default (any RA not listed): NATIONAL_ID, TYPE REGISTRATION_NUMBER, COUNTRY = the legal jurisdiction's
+# country (crosswalk REGISTRATION_NUMBER). `subtypes` adds NATIONAL_ID_SUBTYPE for a known sub-registry
+# when the number matches its pattern (crosswalk OGRN / OGRNIP / USCC); a non-matching number keeps the
+# plain REGISTRATION_NUMBER. `ids` maps the number to another feature instead: the first entry whose
+# `pattern` (none = any) matches; an entry with no `feature` maps nothing.
+# Codes and names verified against the GLEIF RA list (api.gleif.org registration-authorities, 2026-11-02).
+registration_authorities:
+  RA000499:  # RU — Unified State Register of Legal Entities (EGRUL), Federal Tax Service
+    subtypes:
+      - {pattern: '^\d{13}$', subtype: OGRN}    # legal entities: 13 digits
+      - {pattern: '^\d{15}$', subtype: OGRNIP}  # individual entrepreneurs: 15 digits
+  RA000092:  # CN — National Enterprise Credit Information Publicity System (SAMR)
+    subtypes:
+      - {pattern: '^[0-9A-Z]{18}$', subtype: USCC}  # Unified Social Credit Code
+  RA000585: {}  # GB — Companies House (England and Wales): plain REGISTRATION_NUMBER GB
+  RA000586: {}  # GB — Companies House (Northern Ireland)
+  RA000587: {}  # GB — Companies House (Scotland)
+  RA000665:  # US — EDGAR (Securities and Exchange Commission). The entity id is a 10-digit CIK (6/6 sampled
+    # CIKs resolve to the same name on data.sec.gov/submissions, 2026-11-02) OR, for most fund records, an
+    # SEC series id (S000005113) / file number: not a CIK and with no crosswalk scheme (an OTHER_ID must be
+    # typed), so it is not mapped as a feature; it stays in the REGISTRATION_AUTHORITY_ENTITY_ID payload.
+    ids:
+      - {pattern: '^\d{10}$', feature: {OTHER_ID_TYPE: CIK, OTHER_ID_COUNTRY: US}, number: OTHER_ID_NUMBER}
+      - {}  # anything else: payload only
+# RA codes that are not registers (GENERIC): an entity id under them is a NATIONAL_ID with a BLANK
+# NATIONAL_ID_TYPE (crosswalk generic-blank rule), never REGISTRATION_NUMBER.
+placeholder_authorities: [RA999999, RA888888]  # "No Registration Authority available", "Temporary Code"
+
+# Level 2 relationship type -> REL_POINTER_ROLE on the child (StartNode) pointing at the parent (EndNode).
+# Kept only when RelationshipStatus is ACTIVE and its registration status is not skipped below.
+relationship_roles:
+  IS_DIRECTLY_CONSOLIDATED_BY: DIRECT_PARENT
+  IS_ULTIMATELY_CONSOLIDATED_BY: ULTIMATE_PARENT
+  IS_INTERNATIONAL_BRANCH_OF: BRANCH_OF
+  IS_FUND-MANAGED_BY: FUND_MANAGED_BY
+  IS_SUBFUND_OF: SUBFUND_OF
+  IS_FEEDER_TO: FEEDER_TO
+relationship_status: ACTIVE
+skip_relationship_registration_status: [ANNULLED, RETIRED]
+# A REL_POINTER is emitted only when its parent LEI is itself in the demo files (any city); the target
+# then carries the one REL_ANCHOR (domain above, key = its LEI). Every parent LEI, loaded or not, is
+# also kept at the root under these payload keys ("; "-joined).
+relationship_payload:
+  DIRECT_PARENT: DIRECT_PARENT_LEI
+  ULTIMATE_PARENT: ULTIMATE_PARENT_LEI
+  BRANCH_OF: BRANCH_OF_LEI
+  FUND_MANAGED_BY: FUND_MANAGER_LEI
+  SUBFUND_OF: SUBFUND_OF_LEI
+  FEEDER_TO: FEEDER_TO_LEI
+
+# Reporting exception category -> payload key; its reasons (e.g. NATURAL_PERSONS, NON_CONSOLIDATING)
+# are joined with "; ".
+exception_payload:
+  DIRECT_ACCOUNTING_CONSOLIDATION_PARENT: DIRECT_PARENT_EXCEPTION
+  ULTIMATE_ACCOUNTING_CONSOLIDATION_PARENT: ULTIMATE_PARENT_EXCEPTION
+
+# Root payload key -> column (empty values are dropped).
+payload:
+  ENTITY_STATUS: Entity.EntityStatus
+  ENTITY_CATEGORY: Entity.EntityCategory
+  LEGAL_FORM_CODE: Entity.LegalForm.EntityLegalFormCode
+  LEGAL_FORM_OTHER: Entity.LegalForm.OtherLegalForm
+  REGISTRATION_AUTHORITY: Entity.RegistrationAuthority.RegistrationAuthorityID
+  REGISTRATION_AUTHORITY_ENTITY_ID: Entity.RegistrationAuthority.RegistrationAuthorityEntityID
+  REGISTRATION_STATUS: Registration.RegistrationStatus
+  LAST_UPDATE: Registration.LastUpdateDate
+  SUCCESSOR_LEI: Entity.SuccessorEntity.1.SuccessorLEI

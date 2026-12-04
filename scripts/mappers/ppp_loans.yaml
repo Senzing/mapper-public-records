@@ -1,0 +1,48 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+# SBA PPP FOIA "150k plus" CSV -> PPP_LOANS. One record per loan (RECORD_ID = SBA LoanNumber); the
+# borrower is the entity. Lenders stay payload: a lender record would be a hub linking thousands of
+# borrowers that share nothing else.
+data_source: PPP_LOANS
+record_type: ORGANIZATION
+record_id: LoanNumber
+encoding: cp1252
+null_values: ["", Unanswered, Unknown/NotStated]
+select:
+  address: [BorrowerAddress, BorrowerCity, BorrowerState, BorrowerZip]
+  city: las vegas
+  state: nv
+features:
+  - constants: {NAME_TYPE: PRIMARY}
+    columns: {NAME_ORG: BorrowerName}
+  - constants: {ADDR_TYPE: BUSINESS, ADDR_COUNTRY: US}
+    columns:
+      ADDR_LINE1: BorrowerAddress
+      ADDR_CITY: BorrowerCity
+      ADDR_STATE: BorrowerState
+      ADDR_POSTAL_CODE: BorrowerZip
+payload:
+  - DateApproved
+  - LoanStatus
+  - LoanStatusDate
+  - InitialApprovalAmount
+  - CurrentApprovalAmount
+  - ForgivenessAmount
+  - ForgivenessDate
+  - NAICSCode
+  - BusinessType
+  - BusinessAgeDescription
+  - FranchiseName
+  - NonProfit
+  - JobsReported
+  - ProjectCountyName
+  - CD
+  - Race
+  - Ethnicity
+  - Gender
+  - Veteran
+  - ServicingLenderName
+  - OriginatingLender

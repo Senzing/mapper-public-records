@@ -1,0 +1,52 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+# FinCEN MSB Registrant Search export (weekly) -> FINCEN-MSB. The export carries no registration
+# number, so RECORD_ID is a digest of name + address. Activity codes are spelled out from the
+# legend printed at the foot of the export.
+data_source: FINCEN-MSB
+record_type: ORGANIZATION
+record_id:
+  hash: [LEGAL NAME, DBA NAME, STREET ADDRESS, CITY, STATE, ZIP]
+duplicates: skip
+encoding: utf-8-sig
+delimiter: "\t"
+select:
+  address: [STREET ADDRESS, CITY, STATE, ZIP]
+  city: las vegas
+  state: nv
+features:
+  - constants: {NAME_TYPE: PRIMARY}
+    columns: {NAME_ORG: LEGAL NAME}
+  - constants: {NAME_TYPE: DBA}
+    columns: {NAME_ORG: DBA NAME}
+  - constants: {ADDR_TYPE: BUSINESS}
+    columns: {ADDR_LINE1: STREET ADDRESS, ADDR_CITY: CITY, ADDR_STATE: STATE, ADDR_POSTAL_CODE: ZIP}
+payload:
+  MSB_ACTIVITIES: MSB ACTIVITIES
+  MSB_ACTIVITY_NAMES: MSB_ACTIVITY_NAMES
+  STATES_OF_MSB_ACTIVITIES: STATES OF MSB ACTIVITIES
+  ALL_STATES_FLAG: ALL STATES & TERRITORIES & FOREIGN FLAG**
+  FOREIGN_LOCATION: FOREIGN LOCATION
+  BRANCHES: "# OF BRANCHES"
+  AUTH_SIGN_DATE: AUTH SIGN DATE
+  RECEIVED_DATE: RECEIVED DATE
+activity_labels:
+  "401": Issuer of traveler's checks
+  "402": Seller of traveler's checks
+  "403": Redeemer of traveler's checks
+  "404": Issuer of money orders
+  "405": Seller of money orders
+  "406": Redeemer of money orders
+  "407": Currency dealer or exchanger
+  "408": Check casher
+  "409": Money transmitter
+  "410": Traveler's checks sales and/or redemption
+  "411": Money orders sales and/or redemption
+  "412": U.S. Postal Service
+  "413": Seller of prepaid access
+  "414": Provider of prepaid access
+  "415": Dealer in foreign exchange
+  "499": Other

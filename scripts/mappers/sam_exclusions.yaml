@@ -1,0 +1,56 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+# SAM.gov Exclusions public extract (V2, daily, active exclusions) -> SAM-EXCLUSIONS. One record per
+# exclusion (RECORD_ID = SAM Number); individuals and firms share the file, typed by Classification.
+data_source: SAM-EXCLUSIONS
+record_type:
+  column: Classification
+  values: {Individual: PERSON, Firm: ORGANIZATION, Special Entity Designation: ORGANIZATION, Vessel: VESSEL}
+  default: ORGANIZATION
+record_id: SAM Number
+encoding: utf-8-sig
+null_values: ["", "0000000000"]
+select:
+  address: [Address 1, Address 2, Address 3, Address 4, City, State / Province, Zip Code]
+  city: las vegas
+  state: nv
+features:
+  - constants: {NAME_TYPE: PRIMARY}
+    columns: {NAME_ORG: Name}
+  - constants: {NAME_TYPE: PRIMARY}
+    columns:
+      NAME_PREFIX: Prefix
+      NAME_FIRST: First
+      NAME_MIDDLE: Middle
+      NAME_LAST: Last
+      NAME_SUFFIX: Suffix
+  - constants: {ADDR_TYPE: BUSINESS}
+    columns:
+      ADDR_LINE1: Address 1
+      ADDR_LINE2: Address 2
+      ADDR_LINE3: Address 3
+      ADDR_LINE4: Address 4
+      ADDR_CITY: City
+      ADDR_STATE: State / Province
+      ADDR_POSTAL_CODE: Zip Code
+      ADDR_COUNTRY: Country
+  - constants: {OTHER_ID_TYPE: SAM_UEI, OTHER_ID_COUNTRY: US}
+    columns: {OTHER_ID_NUMBER: Unique Entity ID}
+  - constants: {OTHER_ID_TYPE: CAGE}
+    columns: {OTHER_ID_NUMBER: CAGE}
+  - columns: {NPI_NUMBER: NPI}
+payload:
+  - Classification
+  - Exclusion Program
+  - Excluding Agency
+  - CT Code
+  - Exclusion Type
+  - Additional Comments
+  - Active Date
+  - Termination Date
+  - Record Status
+  - Cross-Reference
+  - Creation_Date

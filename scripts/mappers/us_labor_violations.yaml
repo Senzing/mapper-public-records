@@ -1,0 +1,31 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+# DOL WHD enforcement CSV (WHISARD, "concluded compliance actions since FY 2005") -> US-LABOR-VIOLATIONS.
+# One record per case (RECORD_ID = case_id). Column names are WHISARD's; every other column is payload,
+# so the per-act breakdown columns of the full export ride along when present.
+data_source: US-LABOR-VIOLATIONS
+record_type: ORGANIZATION
+record_id: case_id
+encoding: utf-8-sig
+null_values: ["", N/A, NaT]
+drop_zero_payload: true
+payload_strip: " 00:00:00(\\+00:00)?$"
+select:
+  address: [street_addr_1_txt, cty_nm, st_cd, zip_cd]
+  city: las vegas
+  state: nv
+features:
+  - constants: {NAME_TYPE: PRIMARY}
+    columns: {NAME_ORG: trade_nm}
+  - constants: {NAME_TYPE: LEGAL}
+    columns: {NAME_ORG: legal_name}
+  - constants: {ADDR_TYPE: BUSINESS, ADDR_COUNTRY: US}
+    columns:
+      ADDR_LINE1: street_addr_1_txt
+      ADDR_CITY: cty_nm
+      ADDR_STATE: st_cd
+      ADDR_POSTAL_CODE: zip_cd
+payload: rest

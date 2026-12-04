@@ -1,0 +1,193 @@
+[
+ {
+  "type": "registration-authorities",
+  "id": "RA000092",
+  "attributes": {
+   "code": "RA000092",
+   "internationalName": "National Enterprise Credit Information Publicity System",
+   "localName": "全国企业信用信息公示系统",
+   "internationalOrganizationName": "State Administration for Market Regulation",
+   "localOrganizationName": "国家市场监督管理总局",
+   "website": "http://www.gsxt.gov.cn/index.html",
+   "jurisdictions": [
+    {
+     "country": "China",
+     "countryCode": "CN",
+     "jurisdiction": "China"
+    }
+   ]
+  },
+  "links": {
+   "self": "https://api.gleif.org/api/v1/registration-authorities/RA000092"
+  }
+ },
+ {
+  "type": "registration-authorities",
+  "id": "RA000499",
+  "attributes": {
+   "code": "RA000499",
+   "internationalName": "Unified State Register of Legal Entities",
+   "localName": "Единый Государственный Реестр Юридических Лиц, ЕГРЮЛ",
+   "internationalOrganizationName": "Federal Tax Service (Ministry of Finance)",
+   "localOrganizationName": null,
+   "website": "https://www.nalog.ru/eng/",
+   "jurisdictions": [
+    {
+     "country": "Russian Federation",
+     "countryCode": "RU",
+     "jurisdiction": "Russian Federation"
+    }
+   ]
+  },
+  "links": {
+   "self": "https://api.gleif.org/api/v1/registration-authorities/RA000499"
+  }
+ },
+ {
+  "type": "registration-authorities",
+  "id": "RA000585",
+  "attributes": {
+   "code": "RA000585",
+   "internationalName": "Companies Register",
+   "localName": "Companies Register",
+   "internationalOrganizationName": "Companies House",
+   "localOrganizationName": "Companies House",
+   "website": "www.companieshouse.gov.uk",
+   "jurisdictions": [
+    {
+     "country": "United Kingdom of Great Britain and Northern Ireland",
+     "countryCode": "GB",
+     "jurisdiction": "England and Wales"
+    }
+   ]
+  },
+  "links": {
+   "self": "https://api.gleif.org/api/v1/registration-authorities/RA000585"
+  }
+ },
+ {
+  "type": "registration-authorities",
+  "id": "RA000586",
+  "attributes": {
+   "code": "RA000586",
+   "internationalName": "Companies Register",
+   "localName": "Companies Register",
+   "internationalOrganizationName": "Companies House",
+   "localOrganizationName": "Companies House",
+   "website": "www.companieshouse.gov.uk",
+   "jurisdictions": [
+    {
+     "country": "United Kingdom of Great Britain and Northern Ireland",
+     "countryCode": "GB",
+     "jurisdiction": "Northern Ireland"
+    }
+   ]
+  },
+  "links": {
+   "self": "https://api.gleif.org/api/v1/registration-authorities/RA000586"
+  }
+ },
+ {
+  "type": "registration-authorities",
+  "id": "RA000587",
+  "attributes": {
+   "code": "RA000587",
+   "internationalName": "Companies Register",
+   "localName": "Companies Register",
+   "internationalOrganizationName": "Companies House",
+   "localOrganizationName": "Companies House",
+   "website": "www.companieshouse.gov.uk",
+   "jurisdictions": [
+    {
+     "country": "United Kingdom of Great Britain and Northern Ireland",
+     "countryCode": "GB",
+     "jurisdiction": "Scotland"
+    }
+   ]
+  },
+  "links": {
+   "self": "https://api.gleif.org/api/v1/registration-authorities/RA000587"
+  }
+ },
+ {
+  "type": "registration-authorities",
+  "id": "RA000665",
+  "attributes": {
+   "code": "RA000665",
+   "internationalName": "EDGAR",
+   "localName": "EDGAR",
+   "internationalOrganizationName": "Securities and Exchange Commission",
+   "localOrganizationName": "Securities and Exchange Commission",
+   "website": "https://www.sec.gov/edgar/searchedgar/webusers.htm",
+   "jurisdictions": [
+    {
+     "country": "Guam",
+     "countryCode": "GU",
+     "jurisdiction": "Guam"
+    },
+    {
+     "country": "Puerto Rico",
+     "countryCode": "PR",
+     "jurisdiction": "Puerto Rico"
+    },
+    {
+     "country": "United States of America",
+     "countryCode": "US",
+     "jurisdiction": "United States of America"
+    },
+    {
+     "country": "Virgin Islands (U.S.)",
+     "countryCode": "VI",
+     "jurisdiction": "Virgin Islands (U.S.)"
+    }
+   ]
+  },
+  "links": {
+   "self": "https://api.gleif.org/api/v1/registration-authorities/RA000665"
+  }
+ },
+ {
+  "type": "registration-authorities",
+  "id": "RA888888",
+  "attributes": {
+   "code": "RA888888",
+   "internationalName": "Temporary Code",
+   "localName": null,
+   "internationalOrganizationName": null,
+   "localOrganizationName": null,
+   "website": null,
+   "jurisdictions": [
+    {
+     "country": null,
+     "countryCode": null,
+     "jurisdiction": null
+    }
+   ]
+  },
+  "links": {
+   "self": "https://api.gleif.org/api/v1/registration-authorities/RA888888"
+  }
+ },
+ {
+  "type": "registration-authorities",
+  "id": "RA999999",
+  "attributes": {
+   "code": "RA999999",
+   "internationalName": "No Registration Authority available",
+   "localName": null,
+   "internationalOrganizationName": null,
+   "localOrganizationName": null,
+   "website": null,
+   "jurisdictions": [
+    {
+     "country": null,
+     "countryCode": null,
+     "jurisdiction": null
+    }
+   ]
+  },
+  "links": {
+   "self": "https://api.gleif.org/api/v1/registration-authorities/RA999999"
+  }
+ }
+]

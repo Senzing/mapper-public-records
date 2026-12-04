@@ -1,0 +1,30 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+# HHS OIG List of Excluded Individuals/Entities (LEIE, UPDATED.csv, monthly) -> HHS-OIG-LEIE.
+# The file has no row id, so RECORD_ID is a digest of the identity + exclusion columns.
+data_source: HHS-OIG-LEIE
+record_type: {present: BUSNAME, then: ORGANIZATION, else: PERSON}
+record_id:
+  hash: [LASTNAME, FIRSTNAME, MIDNAME, BUSNAME, DOB, UPIN, NPI, ADDRESS, CITY, STATE, ZIP, EXCLTYPE, EXCLDATE]
+duplicates: skip
+encoding: utf-8-sig
+null_values: ["", "0"]
+select:
+  address: [ADDRESS, CITY, STATE, ZIP]
+  city: las vegas
+  state: nv
+features:
+  - constants: {NAME_TYPE: PRIMARY}
+    columns: {NAME_ORG: BUSNAME}
+  - constants: {NAME_TYPE: PRIMARY}
+    columns: {NAME_FIRST: FIRSTNAME, NAME_MIDDLE: MIDNAME, NAME_LAST: LASTNAME}
+  - columns: {DATE_OF_BIRTH: DOB}
+  - constants: {ADDR_TYPE: BUSINESS, ADDR_COUNTRY: US}
+    columns: {ADDR_LINE1: ADDRESS, ADDR_CITY: CITY, ADDR_STATE: STATE, ADDR_POSTAL_CODE: ZIP}
+  - columns: {NPI_NUMBER: NPI}
+  - constants: {OTHER_ID_TYPE: UPIN, OTHER_ID_COUNTRY: US}
+    columns: {OTHER_ID_NUMBER: UPIN}
+payload: [GENERAL, SPECIALTY, EXCLTYPE, EXCLDATE, REINDATE, WAIVERDATE, WVRSTATE]

@@ -1,0 +1,27 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+# Nevada Cannabis Compliance Board licensee workbook (ccb.nv.gov "List of Licensees") -> NV-CANNABIS.
+# One record per licence (RECORD_ID = LicenseNumber). The list carries no address, so Las Vegas is
+# approximated by County = CLARK. Columns right of County hold a status legend, not row data.
+data_source: NV-CANNABIS
+record_type: ORGANIZATION
+record_id: LicenseNumber
+sheets: [ACTIVE LICENSE LIST]
+header_row: 2
+select:
+  column: County
+  equals: [CLARK]
+features:
+  - constants: {NAME_TYPE: PRIMARY}
+    columns: {NAME_ORG: LicenseName}
+  - constants: {OTHER_ID_TYPE: LICENSE_NV, OTHER_ID_COUNTRY: US}  # Nevada-issued
+    columns: {OTHER_ID_NUMBER: LicenseNumber}
+payload:
+  CE_ID: CE ID
+  LICENSE_TYPE: LicenseType
+  LICENSE_STATUS: LicenseStatus
+  COUNTY: County
+  LIST: _sheet

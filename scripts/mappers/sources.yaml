@@ -1,0 +1,167 @@
+# Copyright 2026 Senzing, Inc.
+# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
+# You may use this file only within the Field of Use defined in the License — i.e.,
+# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
+# without warranties or conditions of any kind.
+# Source snapshots the demo files were mapped from (re-retrieved 2026-11-01 ET by build_all.py; dl/provenance.tsv logs every fetch). Re-check the URL on each
+# refresh: SBA, IRS and CCB publish dated file names.
+PPP_LOANS:
+  file: public_150k_plus_240930.csv
+  url: https://data.sba.gov/sites/default/files/distribution/SBA-OCA-2022-07-001/public_150k_plus_240930.csv
+  landing: https://data.sba.gov/dataset/ppp-foia
+  snapshot: 2024-09-30  # SBA release date in the file name (latest published)
+  retrieved: 2026-11-01
+  bytes: 452077279
+  sha256: 3760a581dc3fd7ca12d09996aa360d749e075bcac517e5a6f7e92ae447a1cb8c
+US-LABOR-VIOLATIONS:
+  # The official export (DOL Open Data Portal, WHD "Enforcement", api WHD/enforcement, quarterly,
+  # published 2026-06-04) needs a free X-API-KEY; enforcedata.dol.gov now redirects there. This
+  # snapshot is the public WHISARD mirror (labordata.bunkum.us, a Datasette over whisard.db built from
+  # the DOL data; the old enforcedata.dol.gov bulk download is retired): its NV cases (latest load_dt
+  # 2026-10-09; unchanged on the 2026-11-01 re-fetch). Swap in the official export once a key is registered.
+  file: whd_whisard_nv.csv
+  url: https://labordata.bunkum.us/whisard/cases.csv?st_cd__exact=NV&_stream=on&_size=max
+  official: https://dataportal.dol.gov/
+  snapshot: 2026-10-09
+  retrieved: 2026-11-01
+  bytes: 706493
+  sha256: 0792730aaec524d39a4130aa733672c2f227fc7646d4bc4cf18e13ec483cdd3c
+IRS-EO:
+  file: eo_nv.csv
+  url: https://www.irs.gov/pub/irs-soi/eo_nv.csv
+  landing: https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf
+  snapshot: 2026-10-13  # HTTP Last-Modified
+  retrieved: 2026-11-01
+  bytes: 2342776
+  sha256: 1a833e828fefb9eabcf71fbc0a9cdd38a34b0b6da312595620d3d998df2ac852
+NV-CANNABIS:
+  file: Cannabis-Establishment-List-10.02.26_V.2.xlsx
+  url: https://ccb.nv.gov/wp-content/uploads/2026/10/Cannabis-Establishment-List-10.02.26_V.2.xlsx
+  landing: https://ccb.nv.gov/list-of-licensees/
+  snapshot: 2026-10-02  # list date in the file name (HTTP Last-Modified 2026-10-26)
+  retrieved: 2026-11-01
+  bytes: 54036
+  sha256: b23434781dd8726afcdf25f31c788e94e1ab5fc6dfde08ae9fe2e10848b826be
+SAM-EXCLUSIONS:
+  # sam.gov Data Services file-extract API, public (no key); the daily file name ends in YYDDD.
+  file: SAM_Exclusions_Public_Extract_V2_26305.ZIP
+  url: https://sam.gov/api/prod/fileextractservices/v1/api/download/Exclusions/Public%20V2/SAM_Exclusions_Public_Extract_V2_26305.ZIP?privacy=Public
+  listing: https://sam.gov/api/prod/fileextractservices/v1/api/listfiles?domain=Exclusions/Public%20V2
+  snapshot: 2026-11-01  # daily; build_all.yaml-driven refreshes must bump the YYDDD file name
+  retrieved: 2026-11-01
+  bytes: 11897525
+  sha256: 4ec148ea8a52ed352432cac17a3cc4b4ddb4422997beeae6a1e4fbd1ac6377aa
+  unzip: true
+  csv_sha256: 37adf9d629416a6bd82fb4ad3fdf1f5915f7930e9911fb5b15c5010ce31d596a  # the zipped CSV
+HHS-OIG-LEIE:
+  file: UPDATED.csv
+  url: https://oig.hhs.gov/exclusions/downloadables/UPDATED.csv
+  landing: https://oig.hhs.gov/exclusions/exclusions_list.asp
+  snapshot: 2026-10-09  # HTTP Last-Modified
+  retrieved: 2026-11-01
+  bytes: 10802977
+  sha256: 7483d47bc48734f7955095d51d13dd1111b11cc8a60f54ebe894806e6c293c03
+FINCEN-MSB:
+  # The page's own "View/download ... in Excel" button: POST site=AA. Returns tab-separated text
+  # named <epoch>.xls; one request for the whole registry.
+  file: msb_registrants.tsv
+  url: https://msb.fincen.gov/retrieve.msb.list.php
+  post_data: site=AA  # POST
+  landing: https://msb.fincen.gov/
+  snapshot: 2026-10-26  # "Last updated on" on the search page
+  retrieved: 2026-11-01
+  bytes: 5404830
+  sha256: c275baf024e0d6514b0cb17895024442dbcf84c1106ac97c489b51668daa92a9
+FDA-WDD-3PL:
+  # The fda.gov "Download the database file" link points at a lower-case name that now 404s; the
+  # file is served at this mixed-case path.
+  file: WDD_3PL_Facilities_Report.txt
+  url: https://www.accessdata.fda.gov/cder/WDD_3PL_Facilities_Report.txt
+  landing: https://www.fda.gov/drugs/drug-supply-chain-security-act-dscsa/annual-reporting-prescription-drug-wholesale-distributors-and-third-party-logistics-providers
+  snapshot: 2026-10-30  # HTTP Last-Modified
+  retrieved: 2026-11-01
+  bytes: 6235845
+  sha256: 9259094d392ce3783f9b456e268e2dd1c5c2931daaa876113e05363e70d5eec6
+OFAC_ADVANCED:
+  # Treasury Sanctions List Service export of the SDN list in the advanced XML schema (whole list).
+  url: https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN_ADVANCED.XML
+  landing: https://ofac.treasury.gov/sanctions-list-service
+  file: sdn_advanced.xml
+  snapshot: 2026-10-28  # DateOfIssue in the XML
+  retrieved: 2026-11-01
+  bytes: 127776518
+  sha256: c1279a38fa180fe79fe1ed263618d1ceb63f5bcca3bc24771f2e69fd1d0b5eb9
+# CORD commercial files (no public source): the current files on the CORD site. Equifax and OpenData
+# are now FULL files; the build re-cuts the "A" demo subset (cord/sz_cord_subset.py).
+CORD-GLOBALDATA:
+  url: https://senzing.com/datasets/globaldata-london_central_a.jsonl
+  file: globaldata-london_central_a.jsonl
+  snapshot: 2026-01-20  # HTTP Last-Modified
+  retrieved: 2026-11-01
+  bytes: 27592117
+  sha256: 38b1ffc929891bd0518b25ea8ab2ff55769fa3b7e05aee9506fa570a0a31fc4f
+CORD-PROFOUND:
+  url: https://senzing.com/datasets/profound-lasvegas.jsonl
+  file: profound-lasvegas.jsonl
+  snapshot: 2026-08-26  # HTTP Last-Modified
+  retrieved: 2026-11-01
+  bytes: 18495735
+  sha256: 82ced042c55a433ded4aea135d3c4c25b321fbc231b4ba0d0418d4650d36b570
+CORD-EQUIFAX:
+  url: https://senzing.com/datasets/equifax-lasvegas.jsonl
+  file: equifax-lasvegas.jsonl
+  snapshot: 2026-08-26  # HTTP Last-Modified; FULL file (816,011 records)
+  retrieved: 2026-11-01
+  bytes: 476799997
+  sha256: fe71eb800526fefea458f76ade393a6a8974e2d3a090301434ec2158ed27b01a
+CORD-OPENDATA:
+  url: https://senzing.com/datasets/opendata-lasvegas.jsonl
+  file: opendata-lasvegas.jsonl
+  snapshot: 2026-08-26  # HTTP Last-Modified; FULL file (2,026,444 records)
+  retrieved: 2026-11-01
+  bytes: 980688237
+  sha256: eed5ff8d46bea3ad24bf369541f35339968e646ea3b8af2ce3c02146ffae56b7
+ICIJ:
+  # Offshore Leaks bulk CSVs (GENERATED_ON_20260909) -> Senzing mapper-icij (pinned commit, -a) ->
+  # icij/build_icij.py city selection. Record ids reproduce CORD's icij-{lasvegas,london,moscow} exactly.
+  url: https://offshoreleaks-data.icij.org/offshoreleaks/csv/full-oldb.LATEST.zip
+  landing: https://offshoreleaks.icij.org/pages/database
+  snapshot: 2026-09-09  # GENERATED_ON file in the zip; HTTP Last-Modified Wed, 09 Sep 2026 10:55:34 GMT
+  retrieved: 2026-11-01
+  bytes: 71935075
+  sha256: 9e5faeed998b5715157bbdb2a600681d1b5bda259ba004c998b3b2836d3c49aa
+  mapper: Senzing/mapper-icij @ 0550f7a50e9302521feeb5a9c7496b2227f882b1 (branch features-shape; FEATURES-array output)
+  mapper_base: https://github.com/Senzing/mapper-base @ 96e2f04688082e57a36adcdcf4c83e9713fae147
+  outputs: {icij-lasvegas.jsonl: 199, icij-london.jsonl: 19232, icij-moscow.jsonl: 13996}
+  config: dev-data/engine-config/icij_config_updates.g2c  # the mapper's own (fixed for 4.4.3), REL_POINTER from/thru dates
+NPI-PROVIDERS:
+  # The CMS NPPES Data Dissemination (full replacement monthly) file, via NBER's mirror of the original
+  # CMS zip (owner decision 2026-11-02: the Registry API terms require bulk use to come from this file).
+  # npi/build_npi.py: npi/fetch_nppes.py (settings + sha256 pin in npi/nppes_bulk.yaml; streams the four
+  # CSVs out of the zip through the Las Vegas city prefilter, never extracting the ~11.7 GB npidata file)
+  # -> mapper-npi -> npi/select_npi.py.
+  url: https://data.nber.org/npi/zip/2026/npi_raw_202610.zip
+  page: https://www.nber.org/research/data/national-plan-and-provider-enumeration-system-nppesnpi
+  publisher: https://download.cms.gov/nppes/NPI_Files.html
+  snapshot: 2026-10-11  # file period 20050523-20261011
+  retrieved: 2026-11-02
+  bytes: 1159720219
+  sha256: 45b17c5fbfb919c4fa4878c0bbbeca979c4fa3bc87a6d733682b61a3e63c662e
+  prefilter: {npidata_pfile: 95235 of 9852180, othername_pfile: 6642, pl_pfile: 9027, endpoint_pfile: 3017}
+  mapper: https://github.com/Senzing/mapper-npi @ crosswalk-identifiers 5fb9035 (PR #239)
+  outputs: {npi-lasvegas.jsonl: 94280}
+  output_sha256: 7578c0abf016e8e1c69011da08af8272feb5b8ad5c2d3a17c9faa9e8b8b7115a
+GLEIF:
+  # GLEIF Golden Copy (CC0): the latest publish named by the golden-copy API; gleif/build_gleif.py downloads
+  # the three CSV zips (streamed, never extracted) and writes dl/gleif/manifest.json (URL, bytes, sha256).
+  api: https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest
+  landing: https://www.gleif.org/en/lei-data/gleif-golden-copy/download-the-golden-copy
+  licence: CC0 1.0 (https://www.gleif.org/en/meta/lei-data-terms-of-use)
+  snapshot: 2026-11-02  # publish 2026-11-02 08:00 UTC
+  retrieved: 2026-11-02
+  files:
+    lei2: {file: 20261102-0800-gleif-goldencopy-lei2-golden-copy.csv.zip, records: 3481420, bytes: 507301518, sha256: 3d83235383aea3c3a586f2ab1b187722a19b80849da8b833e459ecbc07e44f13}
+    rr: {file: 20261102-0800-gleif-goldencopy-rr-golden-copy.csv.zip, records: 492415, bytes: 24466343, sha256: e4dc49ece47b2a0974c8808e81dd8bb5035a389b318c8b41ec108ef732cb2b4e}
+    repex: {file: 20261102-0800-gleif-goldencopy-repex-golden-copy.csv.zip, records: 6455788, bytes: 62561458, sha256: 1216149c083b34ec42b8b95284daf10fcf8bef85c7238e394e327ec64e2e68dd}
+  registration_authorities: {url: "https://api.gleif.org/api/v1/registration-authorities", sha256: cb68f40966c54c85a89763a0ca127a0b90727f8a4ccf5c688fd6bf4f0a05b3a9}
+  outputs: {gleif-lasvegas.jsonl: 2342, gleif-london.jsonl: 75031, gleif-moscow.jsonl: 1344}

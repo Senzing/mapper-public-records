@@ -1,11 +1,7 @@
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
 # DOL WHD enforcement CSV (WHISARD, "concluded compliance actions since FY 2005") -> US-LABOR-VIOLATIONS.
 # One record per case (RECORD_ID = case_id). Column names are WHISARD's; every other column is payload,
-# so the per-act breakdown columns of the full export ride along when present.
+# so the per-act breakdown columns of the full export ride along when present. Names follow the other
+# mappers: the legal name is PRIMARY, the trade name a DBA (dropped when it repeats the legal name).
 data_source: US-LABOR-VIOLATIONS
 record_type: ORGANIZATION
 record_id: case_id
@@ -19,9 +15,10 @@ select:
   state: nv
 features:
   - constants: {NAME_TYPE: PRIMARY}
-    columns: {NAME_ORG: trade_nm}
-  - constants: {NAME_TYPE: LEGAL}
     columns: {NAME_ORG: legal_name}
+  - constants: {NAME_TYPE: DBA}
+    columns: {NAME_ORG: trade_nm}
+    unless_same_as: legal_name
   - constants: {ADDR_TYPE: BUSINESS, ADDR_COUNTRY: US}
     columns:
       ADDR_LINE1: street_addr_1_txt

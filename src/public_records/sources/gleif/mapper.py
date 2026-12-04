@@ -1,121 +1,41 @@
-#!/usr/bin/env python3
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["pyyaml>=6"]
-# ///
-"""Build the demo GLEIF city files (gleif-<city>.jsonl) directly from the GLEIF Golden Copy; data in gleif.yaml.
+"""GLEIF Golden Copy -> GLEIF records (gleif-<city>.jsonl); mapping data in gleif.yaml.
 
-usage: uv run --script build_gleif.py --dl DL_DIR --out OUT_DIR [--spec gleif.yaml] [--no-fetch]
-
-Steps: ask the golden-copy API for the latest publish and download each `source.files` kind (CSV zip)
-into DL_DIR unless a complete copy is there (DL_DIR/manifest.json records date, URL, bytes, sha256);
-fetch the Registration Authorities list and check gleif.yaml's RA table against it; then stream the
-CSVs straight out of the zips (never extracted):
+The three Golden Copy CSV zips are streamed, never extracted:
   lei2   entity records -> Senzing records for every LEI whose legal/headquarters address is in a city
   rr     ACTIVE parent / branch / fund relationships -> REL_POINTERs between selected LEIs (and the
          target's REL_ANCHOR); every parent LEI is also kept as a payload value
   repex  reporting exceptions (why no parent is reported) -> payload
+gleif.yaml's registration-authority table is checked against GLEIF's RA list first.
 
 Senzing config: the output uses features a default config lacks. Apply the file gleif.yaml names as
-`senzing_config` (`sz_configtool -f`) before loading; the run ends by printing its path.
+`senzing_config` (`sz_configtool -f`) before loading; the build prints its path.
 """
 
-import argparse
 import csv
-import hashlib
 import io
 import json
 import re
 import sys
-import urllib.request
 import zipfile
 from collections import defaultdict
 from pathlib import Path
 
-import yaml
-
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from mapper_common import clean, token_regex  # noqa: E402  (shared whole-token rule)
+from public_records.common import clean, token_regex
 
 csv.field_size_limit(1 << 24)
 
 
-# ---------------------------------------------------------------- download
+class UnknownAuthority(Exception):
+    """gleif.yaml names a registration authority GLEIF does not list."""
 
 
-def sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def get_json(url):
-    request = urllib.request.Request(url, headers={"Accept": "application/vnd.api+json, application/json"})
-    with urllib.request.urlopen(request) as response:
-        return json.load(response)
-
-
-def download(url, dest, size):
-    """Fetch `url` to `dest` unless a file of the expected byte `size` is already there."""
-    if dest.exists() and dest.stat().st_size == size:
-        return
-    print(f"downloading {url}", file=sys.stderr)
-    partial = dest.with_name(dest.name + ".part")
-    with urllib.request.urlopen(url) as response, open(partial, "wb") as handle:
-        while block := response.read(1 << 20):
-            handle.write(block)
-    if partial.stat().st_size != size:
-        sys.exit(f"{url}: got {partial.stat().st_size} bytes, the API says {size}")
-    partial.rename(dest)
-
-
-def fetch(spec, dl_dir):
-    """Download the latest publish's files; return {kind: zip path} and write DL_DIR/manifest.json."""
-    source = spec["source"]
-    publish = get_json(source["api"])["data"]
-    manifest = {"publish_date": publish["publish_date"], "api": source["api"], "files": {}}
-    for kind in source["files"]:
-        entry = publish[kind]["full_file"][source["format"]]
-        dest = dl_dir / entry["url"].rsplit("/", 1)[-1]
-        download(entry["url"], dest, entry["size"])
-        manifest["files"][kind] = {"file": dest.name, "url": entry["url"], "bytes": entry["size"],
-                                   "records": entry["record_count"], "sha256": sha256(dest)}
-    ra_file = dl_dir / "registration-authorities.json"
-    if not ra_file.exists():
-        authorities, page = [], 1
-        while True:
-            body = get_json(source["registration_authorities"].format(page=page))
-            authorities += body["data"]
-            if page >= body["meta"]["pagination"]["lastPage"]:
-                break
-            page += 1
-        ra_file.write_text(json.dumps(authorities, ensure_ascii=False))
-    manifest["registration_authorities"] = {"file": ra_file.name, "sha256": sha256(ra_file)}
-    (dl_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    return {kind: dl_dir / f["file"] for kind, f in manifest["files"].items()}
-
-
-def local_files(spec, dl_dir):
-    """--no-fetch: the zips named by DL_DIR/manifest.json."""
-    manifest = json.loads((dl_dir / "manifest.json").read_text())
-    return {kind: dl_dir / manifest["files"][kind]["file"] for kind in spec["source"]["files"]}
-
-
-def check_authorities(spec, dl_dir):
-    """Every RA code in gleif.yaml must exist in GLEIF's RA list."""
-    known = {item["id"] for item in json.loads((dl_dir / "registration-authorities.json").read_text())}
+def check_authorities(spec, ra_path):
+    """Every RA code in gleif.yaml must exist in GLEIF's RA list (the saved JSON array at `ra_path`)."""
+    known = {item["id"] for item in json.loads(Path(ra_path).read_text(encoding="utf-8"))}
     listed = set(spec["registration_authorities"]) | set(spec.get("placeholder_authorities", []))
     missing = sorted(listed - known)
     if missing:
-        sys.exit(f"gleif.yaml names RA codes absent from GLEIF's list: {missing}")
+        raise UnknownAuthority(f"gleif.yaml names RA codes absent from GLEIF's list: {missing}")
 
 
 def rows(zip_path):
@@ -126,7 +46,19 @@ def rows(zip_path):
             yield from csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8", newline=""))
 
 
-# ---------------------------------------------------------------- mapping
+def latest_files(source, get_json):
+    """sources.yaml `files` for the newest publish named by `latest_api` (other kinds unchanged, unpinned)."""
+    publish = get_json(source["latest_api"])["data"]
+    files = {}
+    for kind, entry in source["files"].items():
+        if kind not in publish:
+            files[kind] = {**entry, "sha256": None}
+            continue
+        latest = publish[kind]["full_file"][source["latest_format"]]
+        files[kind] = {"file": latest["url"].rsplit("/", 1)[-1], "url": latest["url"], "bytes": latest["size"],
+                       "records": latest["record_count"], "sha256": None}
+    print(f"GLEIF latest publish {publish.get('publish_date', '?')}", file=sys.stderr)
+    return files
 
 
 def expand(group, n):
@@ -134,8 +66,10 @@ def expand(group, n):
 
 
 class GleifMapper:
-    def __init__(self, spec):
-        self.spec = spec
+    """Maps lei2 rows to Senzing records and adds the level-2 relationships and exceptions."""
+
+    def __init__(self, spec, all_rows=False):
+        self.spec, self.all_rows = spec, all_rows
         self.col = spec["columns"]
         self.nulls = {str(v).upper() for v in spec["null_values"]}
         self.cities = {
@@ -163,7 +97,10 @@ class GleifMapper:
             addr_type = self.spec["address_types"].get(kind)
             if not addr_type:
                 continue
-            part = lambda name: clean(row.get(f"{prefix}.{name}"))  # noqa: E731
+
+            def part(name, prefix=prefix):
+                return clean(row.get(f"{prefix}.{name}"))
+
             lines = [v for v in (part(n) for n in col["address_lines"]) if v]
             if len(lines) > 6:
                 lines = lines[:5] + [" ".join(lines[5:])]
@@ -188,7 +125,9 @@ class GleifMapper:
         return out
 
     def select(self, addresses):
-        """City names whose rule one of the addresses satisfies."""
+        """City names whose rule one of the addresses satisfies (every record under --all-rows)."""
+        if self.all_rows:
+            return [self.spec["all_rows_name"]]
         found = []
         for name, (tokens, required) in self.cities.items():
             for _, _, text in addresses:
@@ -260,9 +199,9 @@ class GleifMapper:
         if not cities:
             return None, []
         lei = clean(row.get(self.col["lei"]))
-        # REF_LEI_ID repeats the record's own LEI as an A1ES feature (dev-data/engine-config/
-        # gleif_config_updates.gtc): only GLEIF records carry it, so two LEIs never co-resolve, however
-        # much else (a fund family's shared registration number) they have in common.
+        # REF_LEI_ID repeats the record's own LEI as an A1ES feature (registered by gleif_config_updates.gtc
+        # next to this module): only GLEIF records carry it, so two LEIs never co-resolve, however much
+        # else (a fund family's shared registration number) they have in common.
         features = [{"RECORD_TYPE": self.spec["record_type"]}, *self.names(row), {"LEI_NUMBER": lei},
                     {"REF_LEI_ID": lei}]
         reg = self.registration_id(row)
@@ -309,7 +248,8 @@ class GleifMapper:
             key = keys.get(clean(row.get(col["repex_category"])))
             if lei not in selected or not key:
                 continue
-            reasons = [clean(row.get(col["repex_reason"].format(n=n))) for n in range(1, col["repex_reason_repeat"] + 1)]
+            reasons = [clean(row.get(col["repex_reason"].format(n=n)))
+                       for n in range(1, col["repex_reason_repeat"] + 1)]
             reasons = [r for r in reasons if r]
             if reasons:
                 have = out[lei].get(key, "")
@@ -334,13 +274,10 @@ class GleifMapper:
             rec.update(excs.get(lei, {}))
 
 
-# ---------------------------------------------------------------- main
-
-
-def build(spec, files, out_dir):
-    mapper = GleifMapper(spec)
+def select_records(mapper, lei2_rows):
+    """({LEI: record}, {city: [LEI]}) for every lei2 row the mapper selects."""
     records, cities, read = {}, defaultdict(list), 0
-    for row in rows(files["lei2"]):
+    for row in lei2_rows:
         read += 1
         rec, found = mapper.record(row)
         for city in found:
@@ -348,37 +285,32 @@ def build(spec, files, out_dir):
         if rec:
             records[rec["RECORD_ID"]] = rec
     print(f"lei2: read {read:,}, selected {len(records):,}", file=sys.stderr)
+    return records, cities
+
+
+def write_outputs(records, cities, names, out_dir, output):
+    """One JSONL file per name (records sorted by LEI); return [(path, records)]."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name in names:
+        path = out_dir / output.format(name=name)
+        with open(path, "w", encoding="utf-8") as handle:
+            for lei in sorted(cities[name]):
+                handle.write(json.dumps(records[lei], ensure_ascii=False) + "\n")
+        written.append((path, len(cities[name])))
+    return written
+
+
+def build(spec, files, out_dir, output, select_all=False):
+    """Map the Golden Copy `files` ({kind: path}); write one `output` file per city; return [(path, records)]."""
+    check_authorities(spec, files["registration_authorities"])
+    mapper = GleifMapper(spec, all_rows=select_all)
+    records, cities = select_records(mapper, rows(files["lei2"]))
     rels = mapper.relationships(rows(files["rr"]), records)
     excs = mapper.exceptions(rows(files["repex"]), records)
     mapper.link(records, rels, excs)
     pointers = sum(1 for r in records.values() for f in r["FEATURES"] if "REL_POINTER_KEY" in f)
-    print(f"rr: {sum(map(len, rels.values())):,} relationships of selected children, {pointers:,} to loaded parents; "
-          f"repex: {len(excs):,} LEIs with exceptions", file=sys.stderr)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for name in spec["cities"]:
-        path = out_dir / spec["output"].format(name=name)
-        with open(path, "w", encoding="utf-8") as handle:
-            for lei in sorted(cities[name]):
-                handle.write(json.dumps(records[lei], ensure_ascii=False) + "\n")
-        print(f"{path}: {len(cities[name]):,} records", file=sys.stderr)
-
-
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--dl", type=Path, required=True, help="download directory (kept between runs)")
-    ap.add_argument("--out", type=Path, required=True, help="output directory for gleif-<city>.jsonl")
-    ap.add_argument("--spec", type=Path, default=HERE / "gleif.yaml")
-    ap.add_argument("--no-fetch", action="store_true", help="reuse the zips named by <dl>/manifest.json")
-    args = ap.parse_args()
-    spec = yaml.safe_load(args.spec.read_text(encoding="utf-8"))
-    dl_dir = args.dl.expanduser()
-    dl_dir.mkdir(parents=True, exist_ok=True)
-    files = local_files(spec, dl_dir) if args.no_fetch else fetch(spec, dl_dir)
-    check_authorities(spec, dl_dir)
-    build(spec, files, args.out.expanduser())
-    config = (args.spec.parent / spec["senzing_config"]).resolve()
-    print(f"Senzing config: apply {config} (sz_configtool -f) before loading", file=sys.stderr)
-
-
-if __name__ == "__main__":
-    main()
+    print(f"rr: {sum(map(len, rels.values())):,} relationships of selected children, {pointers:,} to loaded "
+          f"parents; repex: {len(excs):,} LEIs with exceptions", file=sys.stderr)
+    names = [spec["all_rows_name"]] if select_all else list(spec["cities"])
+    return write_outputs(records, cities, names, out_dir, output)

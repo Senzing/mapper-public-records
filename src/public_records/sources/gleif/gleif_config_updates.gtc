@@ -1,24 +1,14 @@
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
-#
-# Engine config for the GLEIF records built by build_gleif.py (gleif.yaml `senzing_config` names this
-# file, and the mapper prints it); apply with `sz_configtool -f` before loading them.
+# Engine config for the GLEIF records built by public_records.sources.gleif (gleif.yaml `senzing_config`
+# names this file, and the build prints its path). Apply it with `sz_configtool -f <this file>` before
+# loading GLEIF records, together with ../../config/national_id_subtype.gtc. Both are needed on a Senzing
+# SDK 4.4 configuration; the 4.5 and later default configurations already have REF_LEI_ID and
+# NATIONAL_ID_SUBTYPE. Safe to re-apply: a feature that already exists is skipped (verified with
+# sz_configtool 4.4.0).
 #
 # REF_LEI_ID: the record's OWN LEI again, as an A1ES (exclusive + stable) feature compared exactly. Only
 # GLEIF records carry it and every LEI is distinct, so two LEIs are always forced apart — e.g. the
-# sub-funds of one umbrella fund, which share a registration number. LEI_NUMBER (F1) still bridges other
+# sub-funds of one umbrella fund, which share a registration number. LEI_NUMBER still bridges other
 # sources that cite the LEI.
 templateAdd {"feature": "REF_LEI_ID", "template": "GLOBAL_ID", "behavior": "A1ES", "comparison": "EXACT_COMP"}
-
-# NATIONAL_ID_SUBTYPE: the sub-registry under a broad NATIONAL_ID_TYPE (OGRNIP under REGISTRATION_NUMBER),
-# as the OFAC and OpenSanctions mappers register it: store the element on the feature, score it in the
-# comparison call, map the attribute. A configuration that already has it (from either of those mappers'
-# scripts) needs only the REF_LEI_ID line above.
-addElementToFeature       {"feature": "NATIONAL_ID", "element": "ID_SUBTYPE", "derived": "No", "display": 1}
-addComparisonCallElement  {"feature": "NATIONAL_ID", "element": "ID_SUBTYPE"}
-addAttribute              {"attribute": "NATIONAL_ID_SUBTYPE", "class": "IDENTIFIER", "feature": "NATIONAL_ID", "element": "ID_SUBTYPE", "required": "No"}
 
 save

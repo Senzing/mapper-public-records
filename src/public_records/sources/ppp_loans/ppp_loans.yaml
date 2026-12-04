@@ -1,13 +1,23 @@
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
 # SBA PPP FOIA "150k plus" CSV -> PPP_LOANS. One record per loan (RECORD_ID = SBA LoanNumber); the
 # borrower is the entity. Lenders stay payload: a lender record would be a hub linking thousands of
 # borrowers that share nothing else.
+#
+# Individual borrowers: BusinessType labels some loans as made to an individual (sole proprietorship,
+# self-employed individual, independent contractor; 78 of the 5,141 Las Vegas loans in the 2024-09-30
+# file). The source gives only one free-text BorrowerName, and for those loans it holds a person's name
+# about as often as a company name ("... LLC", "... INC", trade names). The Entity Specification says not
+# to parse a single name field and to use NAME_FULL when person-vs-organization is unknown, and to omit
+# RECORD_TYPE when the type is unknown. So those loans carry NAME_FULL and no RECORD_TYPE; every other
+# loan is an ORGANIZATION with NAME_ORG.
+individual_business_types: &individual
+  - Sole Proprietorship
+  - Self-Employed Individuals
+  - Independent Contractors
 data_source: PPP_LOANS
-record_type: ORGANIZATION
+record_type:
+  column: BusinessType
+  values: {Sole Proprietorship: null, Self-Employed Individuals: null, Independent Contractors: null}
+  default: ORGANIZATION
 record_id: LoanNumber
 encoding: cp1252
 null_values: ["", Unanswered, Unknown/NotStated]
@@ -18,6 +28,10 @@ select:
 features:
   - constants: {NAME_TYPE: PRIMARY}
     columns: {NAME_ORG: BorrowerName}
+    when: {column: BusinessType, not_in: *individual}
+  - constants: {NAME_TYPE: PRIMARY}
+    columns: {NAME_FULL: BorrowerName}
+    when: {column: BusinessType, in: *individual}
   - constants: {ADDR_TYPE: BUSINESS, ADDR_COUNTRY: US}
     columns:
       ADDR_LINE1: BorrowerAddress

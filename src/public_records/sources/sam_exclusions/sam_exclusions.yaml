@@ -1,8 +1,3 @@
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
 # SAM.gov Exclusions public extract (V2, daily, active exclusions) -> SAM-EXCLUSIONS. One record per
 # exclusion (RECORD_ID = SAM Number); individuals and firms share the file, typed by Classification.
 data_source: SAM-EXCLUSIONS

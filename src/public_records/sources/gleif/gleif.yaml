@@ -1,32 +1,24 @@
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
+# GLEIF Golden Copy (CC0) -> GLEIF records, one file per city below. public_records.sources.gleif.mapper
+# reads this; everything source-specific that is data rather than logic lives here. Where the files come
+# from (the pinned publish, its hashes and licence) is in public_records/sources.yaml.
 #
-# GLEIF Golden Copy (CC0) -> the demo's GLEIF city files. build_gleif.py reads this; everything
-# source-specific that is data rather than logic lives here. Sourced DIRECTLY from GLEIF (owner
-# decision 2026-11-02), replacing the OpenSanctions-derived gleif-*.jsonl.
-# Engine config the output needs beyond a default Senzing config (REF_LEI_ID, NATIONAL_ID_SUBTYPE); relative
-# to this file. The mapper prints it so whoever loads the output knows to apply it first.
-senzing_config: gleif_config_updates.gtc
-source:
-  # The golden-copy publish API names the latest files; build_gleif.py downloads each `files` kind's
-  # full-file in `format` and records publish date, URL, bytes and sha256 in <dl>/manifest.json.
-  api: https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest
-  format: csv  # zip of one CSV per kind: streamed row by row, never extracted
-  files:
-    lei2: LEI-CDF Level 1 entity records
-    rr: Level 2 relationship records (direct / ultimate parents, branches, funds)
-    repex: Level 2 reporting exceptions (why no parent is reported)
-  # GLEIF Registration Authorities list (RA codes); fetched for provenance and to check the table below.
-  registration_authorities: https://api.gleif.org/api/v1/registration-authorities?page%5Bsize%5D=200&page%5Bnumber%5D={page}
-  licence: CC0 1.0 (GLEIF Golden Copy; https://www.gleif.org/en/meta/lei-data-terms-of-use)
+# Engine config the output needs beyond a default Senzing config, relative to this file: REF_LEI_ID here,
+# NATIONAL_ID_SUBTYPE in the shared config/national_id_subtype.gtc. The build prints both paths so whoever
+# loads the output knows to apply them first.
+senzing_config: [gleif_config_updates.gtc, ../../config/national_id_subtype.gtc]
+# Golden Copy file kinds (sources.yaml `files`) the build reads:
+#   lei2   LEI-CDF Level 1 entity records
+#   rr     Level 2 relationship records (direct / ultimate parents, branches, funds)
+#   repex  Level 2 reporting exceptions (why no parent is reported)
+#   registration_authorities  GLEIF's RA list, to check the table below against
+# With --latest, `latest_files` reads each kind's full file in `latest_format` from sources.yaml's
+# `latest_api` response at data.<kind>.full_file.<format>.{url,size,record_count}.
 
 data_source: GLEIF
 record_type: ORGANIZATION
 domain: GLEIF  # REL_ANCHOR_DOMAIN / REL_POINTER_DOMAIN; anchor and pointer keys are LEIs
-output: "gleif-{name}.jsonl"
+# --all-rows writes every mapped record (no city selection) to the output pattern with this name.
+all_rows_name: all
 
 # Entity records whose Registration.RegistrationStatus is listed here are not mapped: ANNULLED = issued
 # in error; DUPLICATE = a second LEI for an entity that has another (the surviving LEI is mapped).

@@ -1,0 +1,27 @@
+# Nevada cannabis licensees (`NV-CANNABIS`)
+
+| | |
+| --- | --- |
+| Source | Nevada Cannabis Compliance Board (CCB) list of licensees (`.xlsx`) |
+| Publisher URL | <https://ccb.nv.gov/list-of-licensees/> |
+| Licence / terms | Unknown — verify. The site states no reuse terms; its disclaimer (<https://ccb.nv.gov/disclaimer/>) gives no warranty of accuracy and the footer claims copyright for the CCB |
+| Refresh cadence | Not stated; each list says "Current as of" its date and the file name carries the date |
+| Pinned snapshot | `Cannabis-Establishment-List-10.02.26_V.2.xlsx` (sha256 in `sources.yaml`) |
+| Mapping | [`nv_cannabis.yaml`](nv_cannabis.yaml); rows hook in [`mapper.py`](mapper.py) reads the workbook |
+
+## Records
+
+One `ORGANIZATION` record per licence; `RECORD_ID` is `LicenseNumber`. The rows hook reads the sheets
+the YAML names from its header row, ignoring the status legend to the right of `County`, and records the
+sheet name (`LIST` payload).
+
+## Identifiers
+
+| Source column | Feature |
+| --- | --- |
+| `LicenseNumber` | `OTHER_ID_TYPE` `LICENSE_NV`, `OTHER_ID_COUNTRY` `US` (a state-issued licence: the crosswalk puts the state in the type) |
+
+## Row selection
+
+The list has no address, so Las Vegas is approximated by `County` = `CLARK`. `--all-rows` maps every
+licence.

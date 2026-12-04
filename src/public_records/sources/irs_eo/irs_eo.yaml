@@ -1,8 +1,3 @@
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
 # IRS Exempt Organizations Business Master File extract (per-state CSV, eo_<st>.csv) -> IRS-EO.
 # One record per organization (RECORD_ID = EIN). Codes stay raw; the IRS EO BMF data dictionary
 # decodes them. ICO is an "in care of" contact, not the organization, so it is payload.
@@ -39,3 +34,8 @@ payload:
   ASSET_AMT: ASSET_AMT
   INCOME_AMT: INCOME_AMT
   REVENUE_AMT: REVENUE_AMT
+
+# The rows hook (mapper.py): ICO values read "% NAME" (in care of NAME); the marker is removed.
+in_care_of:
+  column: ICO
+  strip: "^%\\s*"

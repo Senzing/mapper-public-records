@@ -1,12 +1,8 @@
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
 # FDA DSCSA annual-reporting file for prescription drug wholesale distributors (WDD) and third-party
 # logistics providers (3PL), updated every business day -> FDA-WDD-3PL. One record per facility licence
 # (RECORD_ID = digest of facility + licence). Licences are state-issued: OTHER_ID LICENSE_<STATE> + US
-# per the crosswalk (the script derives the TYPE from License_State, e.g. US-NV -> LICENSE_NV).
+# per the crosswalk (the mapper derives the TYPE from License_State, e.g. US-NV -> LICENSE_NV, as set in
+# `license_id` below); a licence with no issuing state is not an id.
 data_source: FDA-WDD-3PL
 record_type: ORGANIZATION
 record_id:
@@ -23,6 +19,7 @@ features:
     columns: {NAME_ORG: Facility_Name}
   - constants: {NAME_TYPE: DBA}
     columns: {NAME_ORG: Doing_Business_As}
+    unless_same_as: Facility_Name
   - constants: {ADDR_TYPE: BUSINESS, ADDR_COUNTRY: US}
     columns: {ADDR_LINE1: Facility_Street, ADDR_CITY: Facility_City, ADDR_STATE: Facility_State}
   - constants: {OTHER_ID_COUNTRY: US}
@@ -31,3 +28,13 @@ features:
     columns: {PHONE_NUMBER: Facility_Contact_Phone}
   - columns: {EMAIL_ADDRESS: Facility_Contact_Email}
 payload: [Type, License_State, License_Number, License_Expiration_Date, Facility_Contact_Name, Reporting_Year]
+
+# The rows hook (mapper.py): the issuing state comes from `state_column` minus `state_prefix`; the typed
+# licence is written to the two row fields the OTHER_ID feature above reads.
+license_id:
+  state_column: License_State
+  number_column: License_Number
+  state_prefix: "US-"
+  type_template: "LICENSE_{state}"
+  type_field: _license_type
+  number_field: _license_number

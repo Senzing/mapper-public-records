@@ -1,8 +1,3 @@
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
 # HHS OIG List of Excluded Individuals/Entities (LEIE, UPDATED.csv, monthly) -> HHS-OIG-LEIE.
 # The file has no row id, so RECORD_ID is a digest of the identity + exclusion columns.
 data_source: HHS-OIG-LEIE

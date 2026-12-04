@@ -1,11 +1,11 @@
-# Copyright 2026 Senzing, Inc.
-# Licensed under the Senzing Source-Available License, Version 1.0 (the "License").
-# You may use this file only within the Field of Use defined in the License — i.e.,
-# in direct support of a Licensed Senzing Instance. This file is provided "AS IS",
-# without warranties or conditions of any kind.
-# FinCEN MSB Registrant Search export (weekly) -> FINCEN-MSB. The export carries no registration
-# number, so RECORD_ID is a digest of name + address. Activity codes are spelled out from the
+# FinCEN MSB Registrant Search export (weekly) -> FINCEN-MSB. Activity codes are spelled out from the
 # legend printed at the foot of the export.
+#
+# RECORD_ID: the export carries no registration number or other key (its 13 columns are names, address,
+# activities, states, branch count and two dates), so RECORD_ID is a digest of the identity columns
+# (legal name, DBA, address). It is stable across refreshes for an unchanged registrant; a registrant
+# that amends its name or address gets a new RECORD_ID (the old one simply disappears from the next
+# snapshot). The dates are deliberately left out: a re-registration would otherwise change every id.
 data_source: FINCEN-MSB
 record_type: ORGANIZATION
 record_id:
@@ -22,6 +22,7 @@ features:
     columns: {NAME_ORG: LEGAL NAME}
   - constants: {NAME_TYPE: DBA}
     columns: {NAME_ORG: DBA NAME}
+    unless_same_as: LEGAL NAME
   - constants: {ADDR_TYPE: BUSINESS}
     columns: {ADDR_LINE1: STREET ADDRESS, ADDR_CITY: CITY, ADDR_STATE: STATE, ADDR_POSTAL_CODE: ZIP}
 payload:
@@ -33,6 +34,14 @@ payload:
   BRANCHES: "# OF BRANCHES"
   AUTH_SIGN_DATE: AUTH SIGN DATE
   RECEIVED_DATE: RECEIVED DATE
+# The rows hook (mapper.py): rows with neither a street nor a city are the trailing legend, not
+# registrants; the ZIP loses its Excel text guard; the activity codes are spelled out into `names_field`.
+registrant_rows:
+  address_columns: [STREET ADDRESS, CITY]
+  zip_column: ZIP
+  zip_strip: "'"
+  activities_column: MSB ACTIVITIES
+  names_field: MSB_ACTIVITY_NAMES
 activity_labels:
   "401": Issuer of traveler's checks
   "402": Seller of traveler's checks
